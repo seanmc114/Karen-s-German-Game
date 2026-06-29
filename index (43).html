@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Karen's German Game">
+<title>Karen's German Game</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,0);}
+:root{
+  --bg:#fff9f0;
+  --card:#ffffff;
+  --border:#f5c8d8;
+  --gold:#e8a020;
+  --pink:#e8547a;
+  --dkpink:#c43060;
+  --ltpink:#fef0f4;
+  --blue:#5b8fd9;
+  --yellow:#f7d94c;
+  --ltyellow:#fffbe8;
+  --red:#c94c4c;
+  --text:#1a0a12;
+  --muted:#8a5a6a;
+  --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --font-title:'Georgia','Times New Roman',serif;
+}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:var(--bg);font-family:var(--font-body);color:var(--text);}
+
+/* HEADER */
+#hdr{position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(135deg,#fce4ec,#fff9c4);border-bottom:2px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;height:50px;}
+.logo{font-family:var(--font-title);font-size:1rem;font-weight:900;letter-spacing:.06em;}
+.logo .k{color:var(--pink);}.logo .g{color:var(--blue);}.logo .sep{color:var(--gold);margin:0 4px;}
+#livesDisplay{display:flex;gap:4px;font-size:1rem;}
+.life{transition:opacity .3s;}.life.empty{opacity:.2;filter:grayscale(1);}
+
+/* SCREENS */
+.screen{position:fixed;top:50px;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);display:none;padding:16px 16px 60px;}
+
+/* BUTTONS */
+.btn{display:block;width:100%;padding:14px 16px;border:none;border-radius:14px;font-family:var(--font-body);font-size:.93rem;font-weight:700;cursor:pointer;text-align:center;-webkit-appearance:none;appearance:none;touch-action:manipulation;transition:opacity .12s;}
+.btn:active{opacity:.7;}
+.btn-p{background:linear-gradient(135deg,var(--pink),var(--dkpink));color:#fff;}
+.btn-s{background:transparent;border:1.5px solid var(--border);color:var(--muted);}
+.btn-s:active{border-color:var(--pink);}
+.btn-stack{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+
+/* HOME */
+#homeIcon{font-size:4rem;text-align:center;margin:20px 0 6px;}
+#homeTitle{font-family:var(--font-title);font-size:1.3rem;text-align:center;letter-spacing:.06em;color:var(--pink);}
+#homeSub{font-size:.65rem;text-align:center;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px;}
+#badgeRow{font-size:1.4rem;letter-spacing:6px;text-align:center;min-height:2rem;margin-bottom:8px;}
+#homeMsg{font-size:.8rem;text-align:center;color:var(--dkpink);max-width:300px;margin:0 auto 6px;line-height:1.7;font-style:italic;}
+#homeProverb{font-size:.68rem;text-align:center;color:var(--muted);max-width:300px;margin:0 auto 18px;line-height:1.6;}
+#homeCopy{font-size:.56rem;color:#c8a8b8;text-align:center;margin-top:18px;font-style:italic;}
+
+/* LEVELS */
+.lv-row{background:#fff5f8;border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer;touch-action:manipulation;}
+.lv-row:active{border-color:var(--pink);}
+.lv-row.locked{opacity:.35;}
+.lv-row.done{border-color:var(--gold);}
+.lv-icon{width:40px;height:40px;border-radius:10px;background:var(--ltpink);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.lv-icon.done{background:linear-gradient(135deg,#fff8e8,#ffecc0);border-color:var(--gold);}
+.lv-info{flex:1;}
+.lv-name{font-size:.9rem;font-weight:700;color:var(--text);}
+.lv-desc{font-size:.65rem;color:var(--muted);margin-top:2px;}
+.lv-prog{font-size:.65rem;color:var(--gold);margin-top:3px;font-weight:600;}
+
+/* INTRO */
+#introBadge{font-size:4.5rem;text-align:center;margin:16px 0 8px;}
+#introLevel{font-family:var(--font-title);font-size:1.6rem;color:var(--gold);text-align:center;letter-spacing:.1em;}
+#introName{font-size:1rem;font-weight:600;text-align:center;margin-bottom:6px;color:var(--pink);}
+#introDesc{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.7;max-width:280px;margin:0 auto 8px;}
+#introLoops{font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;}
+
+/* GAME */
+#gTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+#gInfo{font-family:var(--font-title);font-size:.82rem;color:var(--dkpink);font-weight:700;}
+#gScore{font-size:.78rem;color:var(--muted);}
+#gHomeBtn{font-size:.72rem;color:var(--pink);cursor:pointer;border-bottom:1px solid var(--border);touch-action:manipulation;padding-bottom:1px;}
+.prog-wrap{width:100%;height:5px;background:var(--border);border-radius:3px;margin-bottom:4px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:3px;background:var(--pink);transition:width .3s;}
+.timer-wrap{width:100%;height:3px;background:var(--border);border-radius:2px;margin-bottom:10px;overflow:hidden;}
+#timerBar{height:100%;border-radius:2px;background:var(--blue);transition:width .1s linear,background .3s;}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 8px rgba(232,84,122,.06);}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+#qProg{font-size:.62rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+#qType{font-size:.65rem;color:var(--dkpink);border:1px solid var(--pink);border-radius:4px;padding:2px 7px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+#bridgeGerman{font-size:1.9rem;font-weight:800;margin-bottom:4px;text-align:center;color:var(--text);}
+#qText{font-size:1.1rem;font-weight:600;line-height:1.4;text-align:center;}
+
+/* SPEAK BUTTON */
+.speak-btn{background:none;border:1.5px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.75rem;color:var(--blue);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;gap:5px;margin:6px auto;display:block;width:fit-content;}
+.speak-btn:active{opacity:.6;}
+
+/* MC */
+.mc-wrap{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+.mc-btn{background:#fce4ec;border:1.5px solid #f5b8cc;border-radius:12px;padding:11px 14px;text-align:left;cursor:pointer;width:100%;font-size:.9rem;font-weight:500;color:var(--text);display:flex;flex-direction:column;gap:2px;touch-action:manipulation;-webkit-appearance:none;appearance:none;}
+.mc-btn:active:not(.revealed){opacity:.7;}
+.mc-btn.correct{border-color:#5ada7a;background:rgba(42,200,80,.12);color:#1a6a30;}
+.mc-btn.wrong{border-color:#ff7070;background:rgba(255,80,80,.1);color:#c94c4c;}
+.mc-btn.faded{opacity:.2;}
+
+/* TYPED */
+.typed-wrap{margin-bottom:8px;}
+.typed-input{width:100%;background:var(--card);border:2px solid var(--border);border-radius:12px;padding:12px 14px;font-size:1rem;color:var(--text);font-family:var(--font-body);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s;margin-bottom:6px;display:block;}
+.typed-input:focus{border-color:var(--pink);}
+.typed-input.ok{border-color:#5ada7a;}
+.typed-input.bad{border-color:var(--red);}
+.umlaut-note{font-size:.67rem;color:var(--muted);text-align:center;margin-bottom:8px;}
+.umlaut-note strong{color:var(--pink);}
+
+/* FEEDBACK */
+#fb{background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:10px;display:none;flex-direction:column;gap:4px;border:1px solid var(--border);}
+.fb-result{font-size:.95rem;font-weight:700;}
+.fb-result.ok{color:#1a7a40;}.fb-result.bad{color:var(--red);}
+#fbAns{font-size:.88rem;font-weight:500;}
+#fbBonus{font-size:.6rem;color:var(--gold);font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+#btnNext{display:none;width:100%;padding:12px;border:1.5px solid var(--pink);border-radius:12px;background:transparent;color:var(--dkpink);font-size:.9rem;font-weight:600;font-family:var(--font-body);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none;}
+#btnNext:active{background:var(--dkpink);color:#fff;}
+
+/* LOOP COMPLETE */
+#loopIcon{font-size:3.5rem;text-align:center;margin:16px 0 6px;}
+#loopTitle{font-family:var(--font-title);font-size:1.3rem;color:var(--pink);text-align:center;}
+#loopStars{font-size:1.6rem;letter-spacing:3px;color:var(--gold);text-align:center;margin:4px 0;}
+#loopScore{font-size:1.05rem;font-weight:700;text-align:center;}
+#loopMsg{font-size:.88rem;color:var(--muted);text-align:center;line-height:1.6;max-width:260px;margin:4px auto;}
+#loopLife{font-size:.95rem;font-weight:700;color:#1a6a2a;text-align:center;margin:6px 0;}
+#loopNotice{background:var(--ltyellow);border:1px solid var(--gold);border-radius:12px;padding:12px;font-size:.8rem;color:#5a3a0a;line-height:1.8;margin-bottom:4px;display:none;}
+
+/* BOSS INTRO */
+#bossIntroTitle{font-family:var(--font-title);font-size:1.4rem;color:var(--dkpink);text-align:center;margin:16px 0 8px;letter-spacing:.06em;}
+#bossIntroDesc{font-size:.8rem;color:var(--muted);text-align:center;max-width:300px;margin:0 auto 14px;line-height:1.7;}
+#bossRulesCard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+#bossRulesTitle{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;text-align:center;}
+#bossRules{font-size:.82rem;color:var(--text);line-height:1.9;}
+#bossTargetMsg{font-size:.72rem;color:var(--muted);font-style:italic;text-align:center;margin-bottom:14px;}
+
+/* BOSS GAME */
+#bossMeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+#bossLvlName{font-family:var(--font-title);font-size:.82rem;color:var(--dkpink);font-weight:700;}
+#bossTime{font-size:.9rem;font-weight:700;}
+#bossPenalty{font-size:.72rem;color:var(--red);font-weight:700;}
+#bossProgWrap{width:100%;height:5px;background:var(--border);border-radius:3px;margin-bottom:12px;overflow:hidden;}
+#bossProgBar{height:100%;background:var(--gold);border-radius:3px;transition:width .3s;}
+#bossQCard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+#bossQMeta{display:flex;justify-content:space-between;margin-bottom:6px;}
+#bossQProg{font-size:.65rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+#bossQType{font-size:.65rem;color:var(--dkpink);border:1px solid var(--pink);border-radius:3px;padding:2px 7px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+#bossQText{font-size:1.1rem;font-weight:600;line-height:1.35;text-align:center;}
+#bossInput{width:100%;background:var(--card);border:2px solid var(--pink);border-radius:12px;padding:13px 14px;font-size:1rem;color:var(--text);font-family:var(--font-body);outline:none;-webkit-appearance:none;appearance:none;margin-bottom:8px;display:block;}
+#bossFb{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;display:none;flex-direction:column;gap:4px;margin-bottom:10px;}
+#bossFbResult{font-size:.95rem;font-weight:700;}
+#bossFbAns{font-size:.88rem;font-weight:500;}
+#bossFbPenalty{font-size:.72rem;color:var(--red);font-weight:700;}
+#bossNextBtn{display:none;width:100%;padding:12px;border:1.5px solid var(--pink);border-radius:12px;background:transparent;color:var(--dkpink);font-size:.9rem;font-weight:600;font-family:var(--font-body);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none;}
+#bossNextBtn:active{background:var(--dkpink);color:#fff;}
+
+/* BOSS RESULTS */
+#bossResIcon{font-size:4.5rem;text-align:center;margin:20px 0 10px;}
+#bossResTitle{font-family:var(--font-title);font-size:1.4rem;color:var(--dkpink);text-align:center;margin-bottom:14px;}
+#bossResCard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;margin-bottom:14px;}
+#bossResTime{font-size:2.2rem;font-weight:900;font-family:var(--font-title);color:var(--dkpink);}
+#bossResTimeLabel{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+#bossResBreak{font-size:.82rem;color:var(--text);line-height:1.9;}
+#bossResMsg{font-size:.9rem;font-weight:500;text-align:center;max-width:280px;margin:0 auto 8px;line-height:1.6;}
+#bossResQuote{font-size:.8rem;color:var(--muted);font-style:italic;text-align:center;margin-bottom:14px;}
+
+/* BADGE */
+@keyframes glow{from{opacity:.6}to{opacity:1;text-shadow:0 0 14px rgba(232,84,122,.5);}}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08);}}
+#badgeCelebration{font-size:.72rem;color:var(--pink);letter-spacing:.15em;text-transform:uppercase;font-weight:700;text-align:center;animation:glow 1.2s ease-in-out infinite alternate;margin:16px 0 8px;}
+#badgeBig{font-size:5.5rem;text-align:center;animation:pulse 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px rgba(232,84,122,.3));line-height:1.2;}
+#badgeDivider{width:60px;height:2px;background:var(--pink);border-radius:1px;margin:10px auto;}
+#badgeLevel{font-family:var(--font-title);font-size:1.5rem;color:var(--gold);text-align:center;letter-spacing:.1em;}
+#badgeName{font-family:var(--font-title);font-size:1.1rem;text-align:center;letter-spacing:.06em;margin-bottom:6px;color:var(--pink);}
+#badgeMeaning{font-size:.85rem;color:var(--muted);text-align:center;max-width:280px;margin:0 auto 8px;line-height:1.7;font-style:italic;}
+#badgeQuote{font-size:.8rem;color:#c8a8b8;font-style:italic;text-align:center;max-width:260px;margin:0 auto 4px;line-height:1.6;}
+#badgeNext{font-size:.78rem;color:var(--muted);text-align:center;margin-bottom:14px;}
+
+/* LIVES */
+.screen-title{font-family:var(--font-title);font-size:1rem;color:var(--dkpink);font-weight:700;margin-bottom:14px;text-align:center;}
+
+/* MC hint row hidden — no hints in this version */
+#mcHintRow{display:none!important;}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div class="logo"><span class="k">Karen's</span><span class="sep">✦</span><span class="g">Deutsch</span></div>
+  <div id="livesDisplay"></div>
+</div>
+
+<div class="screen" id="homeScreen" style="display:block">
+  <div id="homeIcon">🌸</div>
+  <div id="homeTitle">Karen's German Game</div>
+  <div id="homeSub">A1 · A2 · B1 · B2</div>
+  <div id="badgeRow"></div>
+  <div id="homeMsg"></div>
+  <div id="homeProverb"></div>
+  <div class="btn-stack">
+    <button class="btn btn-p" id="homeStartBtn">Start playing</button>
+    <button class="btn btn-s" id="homeLevelsBtn" style="display:none">All Levels</button>
+    <button class="btn btn-s" id="homeLivesBtn" style="display:none">💚 Replay for lives</button>
+  </div>
+  <div id="homeCopy">Karen's German Game · © Synge Street Games</div>
+</div>
+
+<div class="screen" id="levelsScreen">
+  <div class="screen-title">All Levels</div>
+  <div id="levelsWrap"></div>
+  <button class="btn btn-s" id="levelsBackBtn" style="margin-top:8px">← Back</button>
+</div>
+
+<div class="screen" id="introScreen">
+  <div id="introBadge"></div>
+  <div id="introLevel"></div>
+  <div id="introName"></div>
+  <div id="introDesc"></div>
+  <div id="introLoops"></div>
+  <div class="btn-stack">
+    <button class="btn btn-p" id="introStartBtn">Let's go! →</button>
+    <button class="btn btn-s" id="introBackBtn">← Back</button>
+  </div>
+</div>
+
+<div class="screen" id="gameScreen">
+  <div id="gTop">
+    <div id="gInfo"></div>
+    <span id="gHomeBtn">Home</span>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="progressBar" style="width:0%"></div></div>
+  <div class="timer-wrap"><div id="timerBar" style="width:100%"></div></div>
+  <div class="q-card">
+    <div class="q-meta">
+      <span id="qProg">1 / 20</span>
+      <span id="qType">Choose</span>
+    </div>
+    <div id="bridgeGerman" style="display:none"></div>
+    <div id="qText"></div>
+    <button class="speak-btn" id="speakBtn" style="display:none">🔊 Hear it</button>
+  </div>
+  <div class="mc-wrap" id="mcWrap" style="display:none"></div>
+  <div id="mcHintRow"></div>
+  <div class="typed-wrap" id="typedWrap" style="display:none">
+    <button class="speak-btn" id="speakBtnTyped" style="display:block;margin-bottom:10px">🔊 Hear the German</button>
+    <div id="keyboardMode">
+      <input type="text" class="typed-input" id="typedInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type in German…">
+      <div class="umlaut-note">Umlauts optional — <strong>ae / oe / ue / ss</strong> accepted</div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="btn btn-p" id="submitBtn" style="flex:1">Check →</button>
+        <button class="btn btn-s" id="micToggleBtn" style="width:52px;font-size:1.3rem;padding:0">🎤</button>
+      </div>
+    </div>
+    <div id="voiceMode" style="display:none;text-align:center;">
+      <button class="speak-btn" id="speakBtnTyped2" style="margin-bottom:12px">🔊 Hear the German</button>
+      <div id="micBtn" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--dkpink));display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;margin:0 auto 10px;touch-action:manipulation;box-shadow:0 4px 16px rgba(196,48,96,.3);">🎤</div>
+      <div id="micStatus" style="font-size:.78rem;color:var(--muted);margin-bottom:8px;">Tap the mic and speak in German</div>
+      <div id="micHeard" style="font-size:.95rem;font-weight:600;color:var(--text);min-height:1.4em;margin-bottom:8px;font-style:italic;"></div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="btn btn-p" id="voiceSubmitBtn" style="display:none">Check →</button>
+        <button class="btn btn-s" id="keyboardToggleBtn" style="font-size:.8rem;padding:10px 14px">⌨️ Type instead</button>
+      </div>
+    </div>
+  </div>
+  <div id="fb" style="display:none">
+    <div class="fb-result" id="fbResult"></div>
+    <div id="fbAns"></div>
+    <div id="fbBonus"></div>
+  </div>
+  <button id="btnNext" style="display:none">Next →</button>
+</div>
+
+<div class="screen" id="loopScreen">
+  <div id="loopIcon"></div>
+  <div id="loopTitle"></div>
+  <div id="loopStars"></div>
+  <div id="loopScore"></div>
+  <div id="loopMsg"></div>
+  <div id="loopLife"></div>
+  <div id="loopNotice"></div>
+  <div class="btn-stack" id="loopBtns"></div>
+</div>
+
+<div class="screen" id="bossIntroScreen">
+  <div id="bossIntroTitle"></div>
+  <div id="bossIntroDesc"></div>
+  <div id="bossRulesCard">
+    <div id="bossRulesTitle">The Rules</div>
+    <div id="bossRules"></div>
+  </div>
+  <div id="bossTargetMsg"></div>
+  <div class="btn-stack">
+    <button class="btn btn-p" id="bossBeginBtn">⚔️ Face the Boss</button>
+    <button class="btn btn-s" id="bossIntroBackBtn">← Back</button>
+  </div>
+</div>
+
+<div class="screen" id="bossScreen">
+  <div id="bossMeta">
+    <div id="bossLvlName"></div>
+    <div>
+      <div id="bossTime">0:00</div>
+      <div id="bossPenalty"></div>
+    </div>
+  </div>
+  <div id="bossProgWrap"><div id="bossProgBar" style="width:0%"></div></div>
+  <div id="bossQCard">
+    <div id="bossQMeta">
+      <span id="bossQProg">1 / 10</span>
+      <span id="bossQType">Type</span>
+    </div>
+    <div id="bossQText"></div>
+    <button class="speak-btn" id="bossSpeakBtn" style="margin-top:8px">🔊 Hear it</button>
+  </div>
+  <input type="text" id="bossInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type in German…">
+  <div id="bossFb" style="display:none">
+    <div id="bossFbResult"></div>
+    <div id="bossFbAns"></div>
+    <div id="bossFbPenalty"></div>
+  </div>
+  <button class="btn btn-p" id="bossSubmitBtn">Check →</button>
+  <button id="bossNextBtn" style="display:none">Next →</button>
+</div>
+
+<div class="screen" id="bossResultsScreen">
+  <div id="bossResIcon"></div>
+  <div id="bossResTitle"></div>
+  <div id="bossResCard">
+    <div id="bossResTime"></div>
+    <div id="bossResTimeLabel">your time</div>
+    <div id="bossResBreak"></div>
+  </div>
+  <div id="bossResMsg"></div>
+  <div id="bossResQuote"></div>
+  <div class="btn-stack" id="bossResBtns"></div>
+</div>
+
+<div class="screen" id="badgeScreen">
+  <div id="badgeCelebration">⭐ Badge Earned! ⭐</div>
+  <div id="badgeBig"></div>
+  <div id="badgeDivider"></div>
+  <div id="badgeLevel"></div>
+  <div id="badgeName"></div>
+  <div id="badgeMeaning"></div>
+  <div id="badgeQuote"></div>
+  <div id="badgeNext"></div>
+  <div class="btn-stack" id="badgeBtns"></div>
+</div>
+
+<div class="screen" id="livesScreen">
+  <div class="screen-title">💚 Replay for Lives</div>
+  <div id="livesLoopList"></div>
+  <button class="btn btn-s" id="livesBackBtn" style="margin-top:8px">← Back</button>
+</div>
+
+<script>
+// ── DATA ──
+const LEVELS = [
+  {
+    id: 'A1',
+    name: 'Anfängerin',
+    desc: 'The very first words — greetings, numbers, colours, yes and no. Even if you know some of this, let the game warm you up.',
+    badge: '🌸',
+    bossTarget: 300,
+    bossPraise: 'Wunderbar! You have the foundations — you can walk into any German shop and survive!',
+    badgeQuote: '"The secret of getting ahead is getting started." — Mark Twain',
+    loops: [
+      {
+        name: 'Hallo!',
+        desc: 'Greetings & goodbyes',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you say 'Hello'?", a:'Hallo', opts:['Hallo','Tschüss','Danke','Bitte'] },
+          { type:'mc', q:"How do you say 'Goodbye'?", a:'Tschüss', opts:['Tschüss','Hallo','Bitte','Nein'] },
+          { type:'mc', q:"How do you say 'Good morning'?", a:'Guten Morgen', opts:['Guten Morgen','Gute Nacht','Guten Tag','Auf Wiedersehen'] },
+          { type:'mc', q:"How do you say 'Good night'?", a:'Gute Nacht', opts:['Gute Nacht','Guten Morgen','Guten Abend','Tschüss'] },
+          { type:'mc', q:"How do you say 'Good evening'?", a:'Guten Abend', opts:['Guten Abend','Guten Morgen','Guten Tag','Gute Nacht'] },
+          { type:'mc', q:"How do you say 'See you later'?", a:'Bis später', opts:['Bis später','Tschüss','Auf Wiedersehen','Bis bald'] },
+          { type:'mc', q:"How do you say 'See you tomorrow'?", a:'Bis morgen', opts:['Bis morgen','Bis später','Bis bald','Auf Wiedersehen'] },
+          { type:'mc', q:"How do you say 'Good luck'?", a:'Viel Glück', opts:['Viel Glück','Danke schön','Bitte sehr','Sehr gut'] },
+          { type:'mc', q:"Formal goodbye in German?", a:'Auf Wiedersehen', opts:['Auf Wiedersehen','Tschüss','Bis bald','Ciao'] },
+          { type:'mc', q:"How do you say 'Welcome!'?", a:'Willkommen!', opts:['Willkommen!','Hallo!','Danke!','Bitte!'] },
+          { type:'bridge', q:'What does this mean?', german:'Hallo', a:'Hello', opts:['Hello','Goodbye','Thank you','Please'] },
+          { type:'bridge', q:'What does this mean?', german:'Guten Morgen', a:'Good morning', opts:['Good morning','Good night','Good evening','Hello'] },
+          { type:'bridge', q:'What does this mean?', german:'Gute Nacht', a:'Good night', opts:['Good night','Good morning','Good evening','Sleep well'] },
+          { type:'bridge', q:'What does this mean?', german:'Bis morgen', a:'See you tomorrow', opts:['See you tomorrow','See you later','Goodbye','Good luck'] },
+          { type:'bridge', q:'What does this mean?', german:'Viel Glück', a:'Good luck', opts:['Good luck','Thank you','Goodbye','Take care'] },
+          { type:'bridge', q:'What does this mean?', german:'Auf Wiedersehen', a:'Goodbye (formal)', opts:['Goodbye (formal)','See you later','Good evening','Until next time'] },
+          { type:'typed', q:"Type: 'Hello'", a:'Hallo', alt:['hallo'] },
+          { type:'typed', q:"Type: 'Goodbye'", a:'Tschüss', alt:['tschuss','tschuess'] },
+          { type:'typed', q:"Type: 'Good morning'", a:'Guten Morgen', alt:['guten morgen'] },
+          { type:'typed', q:"Type: 'Good luck'", a:'Viel Glück', alt:['viel gluck','viel glueck'] },
+        ]
+      },
+      {
+        name: 'Bitte und Danke',
+        desc: 'Please, thank you & basic politeness',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you say 'Thank you'?", a:'Danke', opts:['Danke','Bitte','Entschuldigung','Ja'] },
+          { type:'mc', q:"How do you say 'Thank you very much'?", a:'Danke schön', opts:['Danke schön','Danke sehr','Vielen Dank','Merci'] },
+          { type:'mc', q:"How do you say 'Please'?", a:'Bitte', opts:['Bitte','Danke','Nein','Ja'] },
+          { type:'mc', q:"How do you say 'You\'re welcome'?", a:'Bitte sehr', opts:['Bitte sehr','Danke schön','Gern geschehen','Kein Problem'] },
+          { type:'mc', q:"How do you say 'Excuse me'?", a:'Entschuldigung', opts:['Entschuldigung','Entschuldige','Verzeihung','Sorry'] },
+          { type:'mc', q:"How do you say 'I am sorry'?", a:'Es tut mir leid', opts:['Es tut mir leid','Entschuldigung','Verzeihung','Tut mir leid'] },
+          { type:'mc', q:"How do you say 'No problem'?", a:'Kein Problem', opts:['Kein Problem','Bitte sehr','Gern geschehen','Alles gut'] },
+          { type:'mc', q:"'With pleasure' / 'Gladly' in German?", a:'Gern geschehen', opts:['Gern geschehen','Bitte sehr','Kein Problem','Natürlich'] },
+          { type:'bridge', q:'What does this mean?', german:'Danke schön', a:'Thank you very much', opts:['Thank you very much','Please','You\'re welcome','Good luck'] },
+          { type:'bridge', q:'What does this mean?', german:'Bitte', a:'Please / You\'re welcome', opts:['Please / You\'re welcome','Thank you','Excuse me','Sorry'] },
+          { type:'bridge', q:'What does this mean?', german:'Entschuldigung', a:'Excuse me / Sorry', opts:['Excuse me / Sorry','Thank you','Please','You\'re welcome'] },
+          { type:'bridge', q:'What does this mean?', german:'Es tut mir leid', a:'I am sorry', opts:['I am sorry','Excuse me','No problem','Thank you'] },
+          { type:'bridge', q:'What does this mean?', german:'Kein Problem', a:'No problem', opts:['No problem','You\'re welcome','Of course','That\'s fine'] },
+          { type:'typed', q:"Type: 'Thank you'", a:'Danke', alt:['danke'] },
+          { type:'typed', q:"Type: 'Please'", a:'Bitte', alt:['bitte'] },
+          { type:'typed', q:"Type: 'Excuse me'", a:'Entschuldigung', alt:['entschuldigung'] },
+          { type:'typed', q:"Type: 'I am sorry'", a:'Es tut mir leid', alt:['es tut mir leid'] },
+        ]
+      },
+      {
+        name: 'Wer bist du?',
+        desc: 'Names, introductions & where you\'re from',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you ask 'What is your name?'", a:'Wie heißt du?', opts:['Wie heißt du?','Wie alt bist du?','Woher kommst du?','Wer bist du?'] },
+          { type:'mc', q:"How do you say 'My name is Karen'?", a:'Ich heiße Karen', opts:['Ich heiße Karen','Mein Name ist Karen','Ich bin Karen','Ich nenne mich Karen'] },
+          { type:'mc', q:"How do you say 'I am from Ireland'?", a:'Ich komme aus Irland', opts:['Ich komme aus Irland','Ich bin aus Irland','Ich wohne in Irland','Ich lebe in Irland'] },
+          { type:'mc', q:"How do you ask 'Where are you from?'", a:'Woher kommst du?', opts:['Woher kommst du?','Wie heißt du?','Wie alt bist du?','Wo wohnst du?'] },
+          { type:'mc', q:"How do you say 'How are you?' (informal)?", a:'Wie geht\'s?', opts:['Wie geht\'s?','Wie geht es Ihnen?','Was machst du?','Wie bist du?'] },
+          { type:'mc', q:"How do you say 'I am fine'?", a:'Mir geht es gut', opts:['Mir geht es gut','Ich bin gut','Es geht mir gut','Mir ist gut'] },
+          { type:'mc', q:"How do you say 'Nice to meet you'?", a:'Schön, dich kennenzulernen', opts:['Schön, dich kennenzulernen','Nett, Sie zu treffen','Freut mich','Sehr erfreut'] },
+          { type:'mc', q:"How do you say 'I am 16 years old'?", a:'Ich bin sechzehn Jahre alt', opts:['Ich bin sechzehn Jahre alt','Ich habe sechzehn Jahre','Ich werde sechzehn','Mir ist sechzehn'] },
+          { type:'bridge', q:'What does this mean?', german:'Wie heißt du?', a:'What is your name?', opts:['What is your name?','How old are you?','Where are you from?','Who are you?'] },
+          { type:'bridge', q:'What does this mean?', german:'Woher kommst du?', a:'Where are you from?', opts:['Where are you from?','Where do you live?','Where are you going?','Who are you?'] },
+          { type:'bridge', q:'What does this mean?', german:'Wie geht\'s?', a:'How are you?', opts:['How are you?','What is your name?','Where are you from?','What are you doing?'] },
+          { type:'bridge', q:'What does this mean?', german:'Mir geht es gut', a:'I am fine', opts:['I am fine','I am not well','I am tired','I am happy'] },
+          { type:'bridge', q:'What does this mean?', german:'Freut mich', a:'Pleased to meet you', opts:['Pleased to meet you','How are you?','Thank you','Nice to see you'] },
+          { type:'typed', q:"Type: 'My name is Karen'", a:'Ich heiße Karen', alt:['ich heisse karen','ich heiße karen'] },
+          { type:'typed', q:"Type: 'I am from Ireland'", a:'Ich komme aus Irland', alt:['ich komme aus irland'] },
+          { type:'typed', q:"Type: 'How are you?'", a:'Wie geht\'s?', alt:['wie gehts?','wie geht\'s?','wie geht es?'] },
+        ]
+      },
+      {
+        name: 'Zahlen',
+        desc: 'Numbers 1–20 and beyond',
+        timeLimit: 20,
+        qs: [
+          { type:'mc', q:"How do you say 'one'?", a:'eins', opts:['eins','zwei','drei','vier'] },
+          { type:'mc', q:"How do you say 'two'?", a:'zwei', opts:['zwei','eins','drei','fünf'] },
+          { type:'mc', q:"How do you say 'three'?", a:'drei', opts:['drei','zwei','vier','sechs'] },
+          { type:'mc', q:"How do you say 'four'?", a:'vier', opts:['vier','drei','fünf','sechs'] },
+          { type:'mc', q:"How do you say 'five'?", a:'fünf', opts:['fünf','vier','sechs','sieben'] },
+          { type:'mc', q:"How do you say 'six'?", a:'sechs', opts:['sechs','fünf','sieben','acht'] },
+          { type:'mc', q:"How do you say 'seven'?", a:'sieben', opts:['sieben','sechs','acht','neun'] },
+          { type:'mc', q:"How do you say 'eight'?", a:'acht', opts:['acht','sieben','neun','zehn'] },
+          { type:'mc', q:"How do you say 'nine'?", a:'neun', opts:['neun','acht','zehn','sieben'] },
+          { type:'mc', q:"How do you say 'ten'?", a:'zehn', opts:['zehn','neun','acht','elf'] },
+          { type:'mc', q:"How do you say 'eleven'?", a:'elf', opts:['elf','zwölf','dreizehn','zehn'] },
+          { type:'mc', q:"How do you say 'twelve'?", a:'zwölf', opts:['zwölf','elf','dreizehn','vierzehn'] },
+          { type:'mc', q:"How do you say 'twenty'?", a:'zwanzig', opts:['zwanzig','dreißig','vierzig','zehn'] },
+          { type:'mc', q:"How do you say 'one hundred'?", a:'hundert', opts:['hundert','tausend','zwanzig','dreißig'] },
+          { type:'bridge', q:'What number is this?', german:'sieben', a:'seven', opts:['seven','six','eight','nine'] },
+          { type:'bridge', q:'What number is this?', german:'zwölf', a:'twelve', opts:['twelve','eleven','thirteen','fourteen'] },
+          { type:'bridge', q:'What number is this?', german:'zwanzig', a:'twenty', opts:['twenty','twelve','thirty','twenty-two'] },
+          { type:'bridge', q:'What number is this?', german:'acht', a:'eight', opts:['eight','nine','seven','six'] },
+          { type:'typed', q:"Type the German for 'five'", a:'fünf', alt:['funf','fünf'] },
+          { type:'typed', q:"Type the German for 'ten'", a:'zehn', alt:['zehn'] },
+          { type:'typed', q:"Type the German for 'twenty'", a:'zwanzig', alt:['zwanzig'] },
+        ]
+      },
+      {
+        name: 'Farben & Disney',
+        desc: 'Colours — with a Disney twist',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you say 'red'?", a:'rot', opts:['rot','blau','grün','gelb'] },
+          { type:'mc', q:"How do you say 'blue'?", a:'blau', opts:['blau','rot','grün','schwarz'] },
+          { type:'mc', q:"How do you say 'yellow'?", a:'gelb', opts:['gelb','rot','orange','grün'] },
+          { type:'mc', q:"How do you say 'green'?", a:'grün', opts:['grün','blau','rot','braun'] },
+          { type:'mc', q:"How do you say 'pink'?", a:'rosa', opts:['rosa','rot','lila','orange'] },
+          { type:'mc', q:"How do you say 'purple'?", a:'lila', opts:['lila','rosa','blau','schwarz'] },
+          { type:'mc', q:"How do you say 'black'?", a:'schwarz', opts:['schwarz','weiß','grau','braun'] },
+          { type:'mc', q:"How do you say 'white'?", a:'weiß', opts:['weiß','schwarz','grau','silber'] },
+          { type:'mc', q:"Cinderella's dress is blue — how do you say 'The dress is blue'?", a:'Das Kleid ist blau', opts:['Das Kleid ist blau','Das Kleid ist weiß','Das Kleid ist rosa','Das Kleid ist lila'] },
+          { type:'mc', q:"Ariel has 'rotes Haar' — what colour is her hair?", a:'red', opts:['red','blonde','black','brown'] },
+          { type:'mc', q:"'Die Sonne ist gelb' — what colour is the sun?", a:'yellow', opts:['yellow','orange','white','gold'] },
+          { type:'bridge', q:'What colour?', german:'rot', a:'red', opts:['red','blue','green','yellow'] },
+          { type:'bridge', q:'What colour?', german:'lila', a:'purple', opts:['purple','pink','blue','black'] },
+          { type:'bridge', q:'What colour?', german:'weiß', a:'white', opts:['white','black','grey','silver'] },
+          { type:'bridge', q:'What colour?', german:'grün', a:'green', opts:['green','blue','yellow','brown'] },
+          { type:'typed', q:"Type: 'blue'", a:'blau', alt:['blau'] },
+          { type:'typed', q:"Type: 'pink'", a:'rosa', alt:['rosa'] },
+          { type:'typed', q:"Type: 'green'", a:'grün', alt:['grün','gruen'] },
+          { type:'typed', q:"Type: 'black'", a:'schwarz', alt:['schwarz'] },
+        ]
+      },
+    ]
+  },
+
+  {
+    id: 'A2',
+    name: 'Abenteurerin',
+    desc: 'Everyday life — food, shopping, travel, telling the time. Real conversations you\'ll actually have in Germany.',
+    badge: '🎨',
+    bossTarget: 360,
+    bossPraise: 'Ausgezeichnet! You can navigate Germany like a pro. Shops, cafés, trains — you\'ve got this.',
+    badgeQuote: '"Every artist was first an amateur." — Ralph Waldo Emerson',
+    loops: [
+      {
+        name: 'Essen & Trinken',
+        desc: 'Food, drink & café conversations',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you say 'I am hungry'?", a:'Ich habe Hunger', opts:['Ich habe Hunger','Ich habe Durst','Ich bin satt','Ich esse gern'] },
+          { type:'mc', q:"How do you say 'I am thirsty'?", a:'Ich habe Durst', opts:['Ich habe Durst','Ich habe Hunger','Ich trinke gern','Ich bin müde'] },
+          { type:'mc', q:"How do you say 'I would like a coffee, please'?", a:'Ich möchte einen Kaffee, bitte', opts:['Ich möchte einen Kaffee, bitte','Ich will einen Kaffee','Ich nehme Kaffee','Kaffee, danke'] },
+          { type:'mc', q:"How do you say 'The bill, please'?", a:'Die Rechnung, bitte', opts:['Die Rechnung, bitte','Die Karte, bitte','Zahlen, bitte','Das Geld, bitte'] },
+          { type:'mc', q:"How do you say 'It tastes good'?", a:'Es schmeckt gut', opts:['Es schmeckt gut','Es ist lecker','Es schmeckt lecker','Es gefällt mir'] },
+          { type:'mc', q:"'Wasser' — what does this mean?", a:'water', opts:['water','wine','milk','juice'] },
+          { type:'mc', q:"How do you say 'a piece of cake'?", a:'ein Stück Kuchen', opts:['ein Stück Kuchen','ein Stück Brot','ein Stück Pizza','ein Stück Torte'] },
+          { type:'mc', q:"'Ich esse kein Fleisch' — what does this mean?", a:'I don\'t eat meat', opts:['I don\'t eat meat','I don\'t like fish','I don\'t drink milk','I am vegetarian'] },
+          { type:'mc', q:"In a café — how do you say 'What would you recommend'?", a:'Was empfehlen Sie?', opts:['Was empfehlen Sie?','Was ist gut?','Was haben Sie?','Was kostet das?'] },
+          { type:'bridge', q:'What does this mean?', german:'Ich habe Hunger', a:'I am hungry', opts:['I am hungry','I am thirsty','I am full','I like eating'] },
+          { type:'bridge', q:'What does this mean?', german:'Die Rechnung, bitte', a:'The bill, please', opts:['The bill, please','The menu, please','Pay here','A receipt, please'] },
+          { type:'bridge', q:'What does this mean?', german:'Es schmeckt gut', a:'It tastes good', opts:['It tastes good','It looks good','It smells good','It is good'] },
+          { type:'bridge', q:'What does this mean?', german:'ein Stück Kuchen', a:'a piece of cake', opts:['a piece of cake','a piece of bread','a slice of pizza','a portion of pudding'] },
+          { type:'typed', q:"Type: 'I am hungry'", a:'Ich habe Hunger', alt:['ich habe hunger'] },
+          { type:'typed', q:"Type: 'The bill, please'", a:'Die Rechnung, bitte', alt:['die rechnung, bitte','die rechnung bitte'] },
+          { type:'typed', q:"Type: 'It tastes good'", a:'Es schmeckt gut', alt:['es schmeckt gut'] },
+        ]
+      },
+      {
+        name: 'Einkaufen',
+        desc: 'Shopping — prices, sizes & what you need',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you ask 'How much does it cost?'", a:'Was kostet das?', opts:['Was kostet das?','Wie viel ist das?','Haben Sie das?','Wo ist das?'] },
+          { type:'mc', q:"How do you say 'That is too expensive'?", a:'Das ist zu teuer', opts:['Das ist zu teuer','Das ist billig','Das ist perfekt','Das gefällt mir nicht'] },
+          { type:'mc', q:"How do you say 'I am just looking'?", a:'Ich schaue nur', opts:['Ich schaue nur','Ich kaufe nichts','Ich brauche nichts','Ich will nichts'] },
+          { type:'mc', q:"How do you say 'Do you have this in a different colour?'", a:'Haben Sie das in einer anderen Farbe?', opts:['Haben Sie das in einer anderen Farbe?','Haben Sie das in einer anderen Größe?','Haben Sie das billiger?','Gibt es das anders?'] },
+          { type:'mc', q:"How do you say 'I\'d like to buy this'?", a:'Ich möchte das kaufen', opts:['Ich möchte das kaufen','Ich will das nehmen','Ich nehme das','Ich kaufe das'] },
+          { type:'mc', q:"'Das gefällt mir' — what does this mean?", a:'I like that / That pleases me', opts:['I like that / That pleases me','That is good','That is nice','I want that'] },
+          { type:'mc', q:"How do you say 'Where is the fitting room?'", a:'Wo ist die Umkleidekabine?', opts:['Wo ist die Umkleidekabine?','Wo ist die Kasse?','Wo ist der Ausgang?','Wo ist die Toilette?'] },
+          { type:'mc', q:"'Die Kasse' — what is this?", a:'The cash register / checkout', opts:['The cash register / checkout','The fitting room','The exit','The till receipt'] },
+          { type:'bridge', q:'What does this mean?', german:'Was kostet das?', a:'How much does it cost?', opts:['How much does it cost?','What is that?','Do you have that?','Where is that?'] },
+          { type:'bridge', q:'What does this mean?', german:'Das ist zu teuer', a:'That is too expensive', opts:['That is too expensive','That is too cheap','That is perfect','That is too big'] },
+          { type:'bridge', q:'What does this mean?', german:'Ich schaue nur', a:'I am just looking', opts:['I am just looking','I don\'t want anything','I am not buying','I need nothing'] },
+          { type:'bridge', q:'What does this mean?', german:'Das gefällt mir', a:'I like that', opts:['I like that','I want that','I need that','I have that'] },
+          { type:'typed', q:"Type: 'How much does it cost?'", a:'Was kostet das?', alt:['was kostet das?','was kostet das'] },
+          { type:'typed', q:"Type: 'I am just looking'", a:'Ich schaue nur', alt:['ich schaue nur'] },
+          { type:'typed', q:"Type: 'I like that'", a:'Das gefällt mir', alt:['das gefallt mir','das gefällt mir'] },
+        ]
+      },
+      {
+        name: 'Unterwegs',
+        desc: 'Getting around — transport & directions',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you ask 'Where is the train station?'", a:'Wo ist der Bahnhof?', opts:['Wo ist der Bahnhof?','Wo ist der Bus?','Wo ist die U-Bahn?','Wo ist das Hotel?'] },
+          { type:'mc', q:"How do you say 'straight ahead'?", a:'geradeaus', opts:['geradeaus','links','rechts','zurück'] },
+          { type:'mc', q:"How do you say 'to the left'?", a:'nach links', opts:['nach links','nach rechts','geradeaus','zurück'] },
+          { type:'mc', q:"How do you say 'to the right'?", a:'nach rechts', opts:['nach rechts','nach links','geradeaus','vorne'] },
+          { type:'mc', q:"How do you ask 'How do I get to the city centre?'", a:'Wie komme ich in die Innenstadt?', opts:['Wie komme ich in die Innenstadt?','Wo ist die Stadtmitte?','Wie weit ist es?','Gibt es einen Bus?'] },
+          { type:'mc', q:"'Der Zug' — what is this?", a:'the train', opts:['the train','the bus','the tram','the plane'] },
+          { type:'mc', q:"How do you buy a ticket? What do you ask for?", a:'Eine Fahrkarte, bitte', opts:['Eine Fahrkarte, bitte','Ein Ticket, bitte','Eine Karte, bitte','Ein Platz, bitte'] },
+          { type:'mc', q:"How do you say 'Is this seat free?'", a:'Ist dieser Platz frei?', opts:['Ist dieser Platz frei?','Ist das frei?','Kann ich sitzen?','Darf ich?'] },
+          { type:'bridge', q:'What does this mean?', german:'Wo ist der Bahnhof?', a:'Where is the train station?', opts:['Where is the train station?','Where is the bus stop?','Where is the hotel?','Where is the airport?'] },
+          { type:'bridge', q:'What does this mean?', german:'geradeaus', a:'straight ahead', opts:['straight ahead','to the left','to the right','turn around'] },
+          { type:'bridge', q:'What does this mean?', german:'nach links', a:'to the left', opts:['to the left','to the right','straight ahead','behind'] },
+          { type:'bridge', q:'What does this mean?', german:'Ist dieser Platz frei?', a:'Is this seat free?', opts:['Is this seat free?','Is this place free?','Can I sit here?','Is anyone sitting here?'] },
+          { type:'typed', q:"Type: 'Where is the train station?'", a:'Wo ist der Bahnhof?', alt:['wo ist der bahnhof?','wo ist der bahnhof'] },
+          { type:'typed', q:"Type: 'straight ahead'", a:'geradeaus', alt:['geradeaus'] },
+          { type:'typed', q:"Type: 'to the right'", a:'nach rechts', alt:['nach rechts'] },
+        ]
+      },
+      {
+        name: 'Uhrzeit',
+        desc: 'Telling the time & days of the week',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you ask 'What time is it?'", a:'Wie spät ist es?', opts:['Wie spät ist es?','Wie viel Uhr ist es?','Was ist die Zeit?','Wann ist es?'] },
+          { type:'mc', q:"How do you say 'It is three o\'clock'?", a:'Es ist drei Uhr', opts:['Es ist drei Uhr','Es ist drei','Es sind drei Uhr','Um drei Uhr'] },
+          { type:'mc', q:"How do you say 'half past two'?", a:'halb drei', opts:['halb drei','halb zwei','zwei Uhr dreißig','dreißig nach zwei'] },
+          { type:'mc', q:"How do you say 'Monday'?", a:'Montag', opts:['Montag','Dienstag','Mittwoch','Freitag'] },
+          { type:'mc', q:"How do you say 'Friday'?", a:'Freitag', opts:['Freitag','Donnerstag','Samstag','Montag'] },
+          { type:'mc', q:"How do you say 'Saturday'?", a:'Samstag', opts:['Samstag','Sonntag','Freitag','Donnerstag'] },
+          { type:'mc', q:"How do you say 'today'?", a:'heute', opts:['heute','morgen','gestern','jetzt'] },
+          { type:'mc', q:"How do you say 'tomorrow'?", a:'morgen', opts:['morgen','heute','gestern','übermorgen'] },
+          { type:'mc', q:"How do you say 'yesterday'?", a:'gestern', opts:['gestern','heute','morgen','vorgestern'] },
+          { type:'bridge', q:'What does this mean?', german:'Wie spät ist es?', a:'What time is it?', opts:['What time is it?','How late is it?','When is it?','What day is it?'] },
+          { type:'bridge', q:'What does this mean?', german:'halb drei', a:'half past two', opts:['half past two','half past three','two thirty','three thirty'] },
+          { type:'bridge', q:'What does this mean?', german:'gestern', a:'yesterday', opts:['yesterday','today','tomorrow','the day before'] },
+          { type:'bridge', q:'What does this mean?', german:'Freitag', a:'Friday', opts:['Friday','Thursday','Saturday','Monday'] },
+          { type:'typed', q:"Type: 'What time is it?'", a:'Wie spät ist es?', alt:['wie spat ist es?','wie spät ist es?','wie spat ist es'] },
+          { type:'typed', q:"Type: 'today'", a:'heute', alt:['heute'] },
+          { type:'typed', q:"Type: 'tomorrow'", a:'morgen', alt:['morgen'] },
+        ]
+      },
+      {
+        name: 'Meine Welt',
+        desc: 'Family, home & things you love — including art and films',
+        timeLimit: 22,
+        qs: [
+          { type:'mc', q:"How do you say 'I like drawing'?", a:'Ich zeichne gern', opts:['Ich zeichne gern','Ich male gern','Ich zeichne gut','Ich liebe Zeichnen'] },
+          { type:'mc', q:"How do you say 'my favourite film'?", a:'mein Lieblingsfilm', opts:['mein Lieblingsfilm','mein bester Film','mein Lieblingsfernsehen','mein Film'] },
+          { type:'mc', q:"How do you say 'I love music'?", a:'Ich liebe Musik', opts:['Ich liebe Musik','Ich höre Musik','Ich mag Musik','Musik ist toll'] },
+          { type:'mc', q:"How do you say 'my family'?", a:'meine Familie', opts:['meine Familie','meine Freunde','meine Eltern','mein Zuhause'] },
+          { type:'mc', q:"How do you say 'I have a sister'?", a:'Ich habe eine Schwester', opts:['Ich habe eine Schwester','Ich habe einen Bruder','Ich habe Geschwister','Meine Schwester heißt...'] },
+          { type:'mc', q:"How do you say 'I live in a house'?", a:'Ich wohne in einem Haus', opts:['Ich wohne in einem Haus','Ich lebe in einem Haus','Ich habe ein Haus','Mein Haus ist...'] },
+          { type:'mc', q:"'Das ist wunderschön' — what does this mean?", a:'That is beautiful', opts:['That is beautiful','That is wonderful','That is interesting','That is amazing'] },
+          { type:'mc', q:"How do you say 'in my free time'?", a:'in meiner Freizeit', opts:['in meiner Freizeit','in meiner Zeit','in meinen Hobbys','in meinem Urlaub'] },
+          { type:'bridge', q:'What does this mean?', german:'Ich zeichne gern', a:'I like drawing', opts:['I like drawing','I like painting','I can draw','I draw well'] },
+          { type:'bridge', q:'What does this mean?', german:'mein Lieblingsfilm', a:'my favourite film', opts:['my favourite film','my best film','my favourite show','my film'] },
+          { type:'bridge', q:'What does this mean?', german:'in meiner Freizeit', a:'in my free time', opts:['in my free time','in my spare time','on my holidays','at the weekend'] },
+          { type:'bridge', q:'What does this mean?', german:'Das ist wunderschön', a:'That is beautiful', opts:['That is beautiful','That is amazing','That is wonderful','That is perfect'] },
+          { type:'typed', q:"Type: 'I like drawing'", a:'Ich zeichne gern', alt:['ich zeichne gern'] },
+          { type:'typed', q:"Type: 'my favourite film'", a:'mein Lieblingsfilm', alt:['mein lieblingsfilm'] },
+          { type:'typed', q:"Type: 'in my free time'", a:'in meiner Freizeit', alt:['in meiner freizeit'] },
+        ]
+      },
+    ]
+  },
+
+  {
+    id: 'B1',
+    name: 'Entdeckerin',
+    desc: 'Real opinions, past tense, expressing feelings. The level where German starts to feel natural.',
+    badge: '⭐',
+    bossTarget: 420,
+    bossPraise: 'Fantastisch! Your German is genuinely good — you can express yourself, tell stories and hold real conversations.',
+    badgeQuote: '"The Force will be with you always." — Obi-Wan Kenobi',
+    loops: [
+      {
+        name: 'Vergangenheit',
+        desc: 'Talking about the past — what you did',
+        timeLimit: 25,
+        qs: [
+          { type:'mc', q:"How do you say 'I went to Germany'?", a:'Ich bin nach Deutschland gefahren', opts:['Ich bin nach Deutschland gefahren','Ich habe nach Deutschland gefahren','Ich gehe nach Deutschland','Ich war in Deutschland'] },
+          { type:'mc', q:"How do you say 'I watched a film'?", a:'Ich habe einen Film gesehen', opts:['Ich habe einen Film gesehen','Ich habe einen Film geschaut','Ich habe einen Film gemacht','Ich sah einen Film'] },
+          { type:'mc', q:"How do you say 'I ate pizza'?", a:'Ich habe Pizza gegessen', opts:['Ich habe Pizza gegessen','Ich aß Pizza','Ich habe Pizza essen','Ich hatte Pizza'] },
+          { type:'mc', q:"How do you say 'It was great'?", a:'Es war toll', opts:['Es war toll','Es ist toll','Es war gut','Es hat gut'] },
+          { type:'mc', q:"How do you say 'I have already seen Star Wars'?", a:'Ich habe Star Wars schon gesehen', opts:['Ich habe Star Wars schon gesehen','Ich sehe Star Wars schon','Ich kenne Star Wars','Ich mag Star Wars schon'] },
+          { type:'mc', q:"'Wir sind ausgegangen' — what does this mean?", a:'We went out', opts:['We went out','We came out','We stayed out','We went away'] },
+          { type:'mc', q:"How do you say 'Last week I...'?", a:'Letzte Woche habe ich...', opts:['Letzte Woche habe ich...','Nächste Woche habe ich...','Diese Woche habe ich...','Vor einer Woche habe ich...'] },
+          { type:'mc', q:"How do you say 'I have never been to Berlin'?", a:'Ich bin noch nie in Berlin gewesen', opts:['Ich bin noch nie in Berlin gewesen','Ich war nie in Berlin','Ich bin nie nach Berlin gefahren','Ich habe Berlin nie gesehen'] },
+          { type:'bridge', q:'What does this mean?', german:'Ich habe einen Film gesehen', a:'I watched a film', opts:['I watched a film','I made a film','I looked at a film','I heard a film'] },
+          { type:'bridge', q:'What does this mean?', german:'Es war toll', a:'It was great', opts:['It was great','It is great','It was good','It was fun'] },
+          { type:'bridge', q:'What does this mean?', german:'Letzte Woche habe ich...', a:'Last week I...', opts:['Last week I...','Next week I...','This week I...','Every week I...'] },
+          { type:'typed', q:"Type: 'It was great'", a:'Es war toll', alt:['es war toll'] },
+          { type:'typed', q:"Type: 'I watched a film'", a:'Ich habe einen Film gesehen', alt:['ich habe einen film gesehen'] },
+          { type:'typed', q:"Type: 'Last week I...'", a:'Letzte Woche habe ich...', alt:['letzte woche habe ich...','letzte woche habe ich'] },
+        ]
+      },
+      {
+        name: 'Meinungen',
+        desc: 'Giving opinions — agreeing, disagreeing, explaining',
+        timeLimit: 25,
+        qs: [
+          { type:'mc', q:"How do you say 'I think that...'?", a:'Ich denke, dass...', opts:['Ich denke, dass...','Ich glaube, dass...','Ich meine, dass...','Meiner Meinung nach...'] },
+          { type:'mc', q:"How do you say 'In my opinion...'?", a:'Meiner Meinung nach...', opts:['Meiner Meinung nach...','Ich denke, dass...','Ich finde, dass...','Aus meiner Sicht...'] },
+          { type:'mc', q:"How do you say 'I agree'?", a:'Ich stimme zu', opts:['Ich stimme zu','Ich stimme nicht zu','Ich bin einverstanden','Das stimmt'] },
+          { type:'mc', q:"How do you say 'I disagree'?", a:'Ich bin anderer Meinung', opts:['Ich bin anderer Meinung','Ich stimme nicht zu','Das stimmt nicht','Ich finde das falsch'] },
+          { type:'mc', q:"How do you say 'That is interesting'?", a:'Das ist interessant', opts:['Das ist interessant','Das ist langweilig','Das ist spannend','Das gefällt mir'] },
+          { type:'mc', q:"How do you say 'On the one hand... on the other hand...'?", a:'Einerseits... andererseits...', opts:['Einerseits... andererseits...','Erstens... zweitens...','Aber... und...','Obwohl... dennoch...'] },
+          { type:'mc', q:"'Ich finde Olivia Rodrigo toll' — what does this mean?", a:'I think Olivia Rodrigo is great', opts:['I think Olivia Rodrigo is great','I find Olivia Rodrigo interesting','I like Olivia Rodrigo a little','Olivia Rodrigo is my favourite'] },
+          { type:'mc', q:"How do you say 'I find science fascinating'?", a:'Ich finde Wissenschaft faszinierend', opts:['Ich finde Wissenschaft faszinierend','Ich mag Wissenschaft','Wissenschaft ist toll','Ich lerne Wissenschaft gern'] },
+          { type:'bridge', q:'What does this mean?', german:'Meiner Meinung nach...', a:'In my opinion...', opts:['In my opinion...','I think that...','I believe that...','As far as I know...'] },
+          { type:'bridge', q:'What does this mean?', german:'Ich stimme zu', a:'I agree', opts:['I agree','I disagree','That is right','That is wrong'] },
+          { type:'bridge', q:'What does this mean?', german:'Einerseits... andererseits...', a:'On the one hand... on the other hand...', opts:['On the one hand... on the other hand...','Firstly... secondly...','Although... nevertheless...','But... and...'] },
+          { type:'typed', q:"Type: 'In my opinion...'", a:'Meiner Meinung nach...', alt:['meiner meinung nach...','meiner meinung nach'] },
+          { type:'typed', q:"Type: 'I agree'", a:'Ich stimme zu', alt:['ich stimme zu'] },
+          { type:'typed', q:"Type: 'I think that...'", a:'Ich denke, dass...', alt:['ich denke dass...','ich denke, dass...','ich denke dass'] },
+        ]
+      },
+      {
+        name: 'Naturwissenschaft',
+        desc: 'Science — how things work in German',
+        timeLimit: 25,
+        qs: [
+          { type:'mc', q:"How do you say 'science'?", a:'die Wissenschaft', opts:['die Wissenschaft','die Technik','die Natur','die Mathematik'] },
+          { type:'mc', q:"How do you say 'an experiment'?", a:'ein Experiment', opts:['ein Experiment','ein Test','eine Untersuchung','eine Prüfung'] },
+          { type:'mc', q:"How do you say 'electricity'?", a:'die Elektrizität', opts:['die Elektrizität','der Strom','die Energie','die Kraft'] },
+          { type:'mc', q:"How do you say 'How does it work?'", a:'Wie funktioniert das?', opts:['Wie funktioniert das?','Wie macht das?','Wie geht das?','Was ist das?'] },
+          { type:'mc', q:"How do you say 'the atmosphere'?", a:'die Atmosphäre', opts:['die Atmosphäre','die Luft','der Himmel','die Welt'] },
+          { type:'mc', q:"'Das Licht bewegt sich schnell' — what does this mean?", a:'Light moves quickly', opts:['Light moves quickly','Light shines brightly','Light is energy','Light travels far'] },
+          { type:'mc', q:"How do you say 'gravity'?", a:'die Schwerkraft', opts:['die Schwerkraft','die Anziehung','die Kraft','das Gewicht'] },
+          { type:'mc', q:"How do you say 'I am interested in physics'?", a:'Ich interessiere mich für Physik', opts:['Ich interessiere mich für Physik','Ich mag Physik','Ich lerne Physik','Physik ist interessant'] },
+          { type:'bridge', q:'What does this mean?', german:'Wie funktioniert das?', a:'How does it work?', opts:['How does it work?','What is that?','Why does it work?','When does it work?'] },
+          { type:'bridge', q:'What does this mean?', german:'die Schwerkraft', a:'gravity', opts:['gravity','energy','power','the weight'] },
+          { type:'bridge', q:'What does this mean?', german:'ein Experiment', a:'an experiment', opts:['an experiment','a test','an exam','an investigation'] },
+          { type:'typed', q:"Type: 'How does it work?'", a:'Wie funktioniert das?', alt:['wie funktioniert das?','wie funktioniert das'] },
+          { type:'typed', q:"Type: 'science'", a:'die Wissenschaft', alt:['die wissenschaft'] },
+          { type:'typed', q:"Type: 'gravity'", a:'die Schwerkraft', alt:['die schwerkraft'] },
+        ]
+      },
+      {
+        name: 'Wünsche & Pläne',
+        desc: 'Future plans, wishes & ambitions',
+        timeLimit: 25,
+        qs: [
+          { type:'mc', q:"How do you say 'I would like to...'?", a:'Ich möchte...', opts:['Ich möchte...','Ich will...','Ich werde...','Ich wünsche...'] },
+          { type:'mc', q:"How do you say 'In the future I want to...'?", a:'In der Zukunft möchte ich...', opts:['In der Zukunft möchte ich...','In der Zukunft will ich...','Zukünftig werde ich...','Später möchte ich...'] },
+          { type:'mc', q:"How do you say 'I hope that...'?", a:'Ich hoffe, dass...', opts:['Ich hoffe, dass...','Ich wünsche, dass...','Ich glaube, dass...','Ich denke, dass...'] },
+          { type:'mc', q:"How do you say 'My dream is to travel to Germany'?", a:'Mein Traum ist es, nach Deutschland zu reisen', opts:['Mein Traum ist es, nach Deutschland zu reisen','Ich träume von Deutschland','Ich möchte Deutschland besuchen','Ich reise gern nach Deutschland'] },
+          { type:'mc', q:"How do you say 'I plan to study art'?", a:'Ich plane, Kunst zu studieren', opts:['Ich plane, Kunst zu studieren','Ich will Kunst lernen','Ich studiere Kunst','Ich mag Kunst'] },
+          { type:'mc', q:"'Wenn ich groß bin...' — what does this mean?", a:'When I grow up...', opts:['When I grow up...','When I am older...','When I am ready...','If I am big...'] },
+          { type:'mc', q:"How do you say 'I am looking forward to it'?", a:'Ich freue mich darauf', opts:['Ich freue mich darauf','Ich warte darauf','Ich bin gespannt','Ich freue mich darum'] },
+          { type:'bridge', q:'What does this mean?', german:'Ich hoffe, dass...', a:'I hope that...', opts:['I hope that...','I think that...','I believe that...','I know that...'] },
+          { type:'bridge', q:'What does this mean?', german:'Ich freue mich darauf', a:'I am looking forward to it', opts:['I am looking forward to it','I am excited about it','I am waiting for it','I am happy about it'] },
+          { type:'bridge', q:'What does this mean?', german:'In der Zukunft möchte ich...', a:'In the future I would like to...', opts:['In the future I would like to...','In the future I will...','In the future I must...','In the future I hope...'] },
+          { type:'typed', q:"Type: 'I would like to...'", a:'Ich möchte...', alt:['ich möchte...','ich mochte...','ich möchte'] },
+          { type:'typed', q:"Type: 'I hope that...'", a:'Ich hoffe, dass...', alt:['ich hoffe dass...','ich hoffe, dass...','ich hoffe dass'] },
+          { type:'typed', q:"Type: 'I am looking forward to it'", a:'Ich freue mich darauf', alt:['ich freue mich darauf'] },
+        ]
+      },
+    ]
+  },
+
+  {
+    id: 'B2',
+    name: 'Meisterin',
+    desc: 'Advanced German — nuance, complex sentences, idioms and ideas. You\'ve arrived.',
+    badge: '🌟',
+    bossTarget: 480,
+    bossPraise: 'Unglaublich! You have mastered German. Complex grammar, idioms, real arguments — you are fluent.',
+    badgeQuote: '"Hope is like the sun, which, as we journey toward it, casts the shadow of our burden behind us." — Samuel Smiles',
+    loops: [
+      {
+        name: 'Komplexe Grammatik',
+        desc: 'Subjunctive, passive & complex structures',
+        timeLimit: 28,
+        qs: [
+          { type:'mc', q:"How do you say 'If I were rich, I would...'?", a:'Wenn ich reich wäre, würde ich...', opts:['Wenn ich reich wäre, würde ich...','Wenn ich reich bin, werde ich...','Wenn ich reich war, wollte ich...','Falls ich reich wäre, möchte ich...'] },
+          { type:'mc', q:"How do you say 'It is said that...'?", a:'Es wird gesagt, dass...', opts:['Es wird gesagt, dass...','Man sagt, dass...','Es heißt, dass...','Sie sagen, dass...'] },
+          { type:'mc', q:"How do you say 'despite the fact that'?", a:'obwohl', opts:['obwohl','weil','damit','wenn'] },
+          { type:'mc', q:"How do you say 'therefore' / 'that is why'?", a:'deshalb', opts:['deshalb','obwohl','damit','trotzdem'] },
+          { type:'mc', q:"How do you say 'nevertheless'?", a:'trotzdem', opts:['trotzdem','deshalb','obwohl','außerdem'] },
+          { type:'mc', q:"How do you say 'furthermore'?", a:'außerdem', opts:['außerdem','deshalb','trotzdem','obwohl'] },
+          { type:'mc', q:"How do you say 'The film was filmed in Germany' (passive)?", a:'Der Film wurde in Deutschland gedreht', opts:['Der Film wurde in Deutschland gedreht','Man drehte den Film in Deutschland','Der Film ist in Deutschland gedreht','Der Film hat in Deutschland gedreht'] },
+          { type:'mc', q:"How do you say 'I wish I could speak German perfectly'?", a:'Ich wünschte, ich könnte perfekt Deutsch sprechen', opts:['Ich wünschte, ich könnte perfekt Deutsch sprechen','Ich hoffe, ich kann Deutsch sprechen','Ich möchte besser Deutsch sprechen','Wenn ich Deutsch sprechen könnte...'] },
+          { type:'bridge', q:'What does this mean?', german:'obwohl', a:'although / even though', opts:['although / even though','because','therefore','nevertheless'] },
+          { type:'bridge', q:'What does this mean?', german:'deshalb', a:'therefore / that is why', opts:['therefore / that is why','although','nevertheless','furthermore'] },
+          { type:'bridge', q:'What does this mean?', german:'trotzdem', a:'nevertheless / despite that', opts:['nevertheless / despite that','therefore','although','furthermore'] },
+          { type:'typed', q:"Type: 'although'", a:'obwohl', alt:['obwohl'] },
+          { type:'typed', q:"Type: 'therefore'", a:'deshalb', alt:['deshalb'] },
+          { type:'typed', q:"Type: 'nevertheless'", a:'trotzdem', alt:['trotzdem'] },
+          { type:'typed', q:"Type: 'furthermore'", a:'außerdem', alt:['ausserdem','außerdem'] },
+        ]
+      },
+      {
+        name: 'Kunst & Musik',
+        desc: 'Talking about art, music, creativity — your world in German',
+        timeLimit: 28,
+        qs: [
+          { type:'mc', q:"How do you say 'a work of art'?", a:'ein Kunstwerk', opts:['ein Kunstwerk','ein Bild','eine Zeichnung','ein Gemälde'] },
+          { type:'mc', q:"How do you say 'the lyrics of the song'?", a:'der Songtext', opts:['der Songtext','die Worte','die Melodie','das Lied'] },
+          { type:'mc', q:"How do you say 'The music moves me emotionally'?", a:'Die Musik bewegt mich emotional', opts:['Die Musik bewegt mich emotional','Die Musik gefällt mir','Ich liebe diese Musik','Die Musik ist schön'] },
+          { type:'mc', q:"How do you say 'She expresses herself through art'?", a:'Sie drückt sich durch Kunst aus', opts:['Sie drückt sich durch Kunst aus','Sie macht Kunst','Sie liebt Kunst','Durch Kunst spricht sie'] },
+          { type:'mc', q:"How do you say 'The theme of the film is...'?", a:'Das Thema des Films ist...', opts:['Das Thema des Films ist...','Der Film handelt von...','Im Film geht es um...','Der Film zeigt...'] },
+          { type:'mc', q:"'Olivia Rodrigos Musik ist eindringlich' — what does 'eindringlich' mean here?", a:'haunting / powerful / compelling', opts:['haunting / powerful / compelling','boring / quiet','happy / cheerful','old-fashioned'] },
+          { type:'mc', q:"How do you say 'Drawing helps me to relax'?", a:'Zeichnen hilft mir, mich zu entspannen', opts:['Zeichnen hilft mir, mich zu entspannen','Ich zeichne zum Entspannen','Durch Zeichnen entspanne ich','Zeichnen ist entspannend für mich'] },
+          { type:'bridge', q:'What does this mean?', german:'ein Kunstwerk', a:'a work of art', opts:['a work of art','a drawing','a painting','a picture'] },
+          { type:'bridge', q:'What does this mean?', german:'der Songtext', a:'the song lyrics', opts:['the song lyrics','the melody','the beat','the music'] },
+          { type:'bridge', q:'What does this mean?', german:'Das Thema des Films ist...', a:'The theme of the film is...', opts:['The theme of the film is...','The film is about...','In the film...','The film shows...'] },
+          { type:'typed', q:"Type: 'a work of art'", a:'ein Kunstwerk', alt:['ein kunstwerk'] },
+          { type:'typed', q:"Type: 'the song lyrics'", a:'der Songtext', alt:['der songtext'] },
+          { type:'typed', q:"Type: 'The theme of the film is...'", a:'Das Thema des Films ist...', alt:['das thema des films ist...','das thema des films ist'] },
+        ]
+      },
+      {
+        name: 'Gesellschaft',
+        desc: 'Society, values, the bigger picture',
+        timeLimit: 28,
+        qs: [
+          { type:'mc', q:"How do you say 'equality'?", a:'die Gleichberechtigung', opts:['die Gleichberechtigung','die Gerechtigkeit','die Freiheit','die Menschenrechte'] },
+          { type:'mc', q:"How do you say 'human rights'?", a:'die Menschenrechte', opts:['die Menschenrechte','die Bürgerrechte','die Freiheiten','die Grundrechte'] },
+          { type:'mc', q:"How do you say 'the environment'?", a:'die Umwelt', opts:['die Umwelt','die Natur','die Erde','die Welt'] },
+          { type:'mc', q:"How do you say 'climate change'?", a:'der Klimawandel', opts:['der Klimawandel','der Klimaschutz','das Wetter','die Erwärmung'] },
+          { type:'mc', q:"How do you say 'It is important that...'?", a:'Es ist wichtig, dass...', opts:['Es ist wichtig, dass...','Es ist gut, dass...','Es ist möglich, dass...','Es ist klar, dass...'] },
+          { type:'mc', q:"'Die Technologie verändert die Welt' — what does this mean?", a:'Technology is changing the world', opts:['Technology is changing the world','Technology affects the world','Technology controls the world','Technology is part of the world'] },
+          { type:'mc', q:"How do you say 'in my generation'?", a:'in meiner Generation', opts:['in meiner Generation','in meiner Zeit','in meinem Leben','in unserer Welt'] },
+          { type:'mc', q:"How do you say 'I am passionate about...'?", a:'Ich liege... sehr am Herzen', opts:['Ich liege... sehr am Herzen','Ich bin leidenschaftlich für...','Ich interessiere mich sehr für...','Ich liebe...'] },
+          { type:'bridge', q:'What does this mean?', german:'die Gleichberechtigung', a:'equality', opts:['equality','justice','freedom','human rights'] },
+          { type:'bridge', q:'What does this mean?', german:'die Umwelt', a:'the environment', opts:['the environment','nature','the earth','the world'] },
+          { type:'bridge', q:'What does this mean?', german:'Es ist wichtig, dass...', a:'It is important that...', opts:['It is important that...','It is good that...','It is clear that...','It is possible that...'] },
+          { type:'typed', q:"Type: 'equality'", a:'die Gleichberechtigung', alt:['die gleichberechtigung'] },
+          { type:'typed', q:"Type: 'the environment'", a:'die Umwelt', alt:['die umwelt'] },
+          { type:'typed', q:"Type: 'It is important that...'", a:'Es ist wichtig, dass...', alt:['es ist wichtig dass...','es ist wichtig, dass...','es ist wichtig dass'] },
+        ]
+      },
+      {
+        name: 'Star Wars auf Deutsch',
+        desc: 'Sci-fi, space and complex narrative — the final frontier',
+        timeLimit: 28,
+        qs: [
+          { type:'mc', q:"How do you say 'a long time ago in a galaxy far, far away'?", a:'Vor langer Zeit in einer weit, weit entfernten Galaxis', opts:['Vor langer Zeit in einer weit, weit entfernten Galaxis','In einer anderen Welt vor langer Zeit','Einst in einer fernen Galaxie','Lange, lange her in einer fernen Galaxis'] },
+          { type:'mc', q:"How do you say 'May the Force be with you'?", a:'Möge die Macht mit dir sein', opts:['Möge die Macht mit dir sein','Die Kraft sei mit dir','Die Macht ist mit dir','Lass die Macht mit dir sein'] },
+          { type:'mc', q:"How do you say 'I have a bad feeling about this'?", a:'Ich habe ein schlechtes Gefühl dabei', opts:['Ich habe ein schlechtes Gefühl dabei','Ich glaube, das ist schlecht','Das macht mich nervös','Ich bin besorgt darüber'] },
+          { type:'mc', q:"How do you say 'the universe'?", a:'das Universum', opts:['das Universum','die Galaxis','der Weltraum','der Kosmos'] },
+          { type:'mc', q:"How do you say 'There is always hope'?", a:'Es gibt immer Hoffnung', opts:['Es gibt immer Hoffnung','Es gibt noch Hoffnung','Hoffnung ist immer da','Man kann immer hoffen'] },
+          { type:'mc', q:"'Ich bin dein Vater' — what is the famous Star Wars line?", a:'I am your father', opts:['I am your father','I am your master','I am your enemy','I am your friend'] },
+          { type:'mc', q:"How do you say 'the dark side'?", a:'die dunkle Seite', opts:['die dunkle Seite','die schwarze Seite','die böse Seite','die dunkle Kraft'] },
+          { type:'mc', q:"How do you say 'She is the hero of the story'?", a:'Sie ist die Heldin der Geschichte', opts:['Sie ist die Heldin der Geschichte','Sie ist der Held','Sie ist die Hauptfigur','Sie ist die Protagonistin'] },
+          { type:'bridge', q:'What does this mean?', german:'Möge die Macht mit dir sein', a:'May the Force be with you', opts:['May the Force be with you','The Force is with you','Let the Force guide you','The Force lives in you'] },
+          { type:'bridge', q:'What does this mean?', german:'Es gibt immer Hoffnung', a:'There is always hope', opts:['There is always hope','There is still hope','Hope always exists','We can always hope'] },
+          { type:'bridge', q:'What does this mean?', german:'die dunkle Seite', a:'the dark side', opts:['the dark side','the black side','the evil side','the dark force'] },
+          { type:'typed', q:"Type: 'the universe'", a:'das Universum', alt:['das universum'] },
+          { type:'typed', q:"Type: 'There is always hope'", a:'Es gibt immer Hoffnung', alt:['es gibt immer hoffnung'] },
+          { type:'typed', q:"Type: 'May the Force be with you'", a:'Möge die Macht mit dir sein', alt:['moge die macht mit dir sein','möge die macht mit dir sein'] },
+        ]
+      },
+    ]
+  }
+];
+
+const SAVE_KEY = 'karensGermanV1';
+
+// ── QUOTES ──
+var QUOTES = [
+  '"The most important thing is to enjoy your life — to be happy." — Audrey Hepburn',
+  '"Art enables us to find ourselves and lose ourselves at the same time." — Thomas Merton',
+  '"In the middle of every difficulty lies opportunity." — Albert Einstein',
+  '"You\'re so much smarter than you think." — Olivia Rodrigo',
+  '"The Force will be with you always." — Obi-Wan Kenobi',
+  '"All our dreams can come true, if we have the courage to pursue them." — Walt Disney',
+  '"Keep moving forward." — Meet the Robinsons',
+  '"Even the smallest person can change the course of the future." — Galadriel',
+];
+
+// ── TTS ──
+function speak(text, lang) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = lang || 'de-DE';
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+// ── VOICE RECOGNITION ──
+var _recognition = null;
+var _voiceResult = '';
+
+function initRecognition() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  var r = new SR();
+  r.lang = 'de-DE';
+  r.interimResults = true;
+  r.maxAlternatives = 3;
+  r.continuous = false;
+  return r;
+}
+
+function setVoiceMode(on) {
+  el('keyboardMode').style.display = on ? 'none' : 'block';
+  el('voiceMode').style.display    = on ? 'block' : 'none';
+  if (!on) {
+    stopListening();
+    setTimeout(function(){ el('typedInput').focus(); }, 80);
+  }
+}
+
+function startListening() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    setText('micStatus', 'Sorry — voice not supported on this browser');
+    return;
+  }
+  _voiceResult = '';
+  setText('micHeard', '');
+  setText('micStatus', '🎙 Listening…');
+  el('micBtn').style.background = 'linear-gradient(135deg,#e07020,#c94c4c)';
+  el('voiceSubmitBtn').style.display = 'none';
+
+  if (_recognition) { try { _recognition.abort(); } catch(e){} }
+  _recognition = initRecognition();
+  if (!_recognition) return;
+
+  _recognition.onresult = function(e) {
+    var interim = '';
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      var t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) { _voiceResult = t; }
+      else { interim = t; }
+    }
+    setText('micHeard', _voiceResult || interim);
+  };
+  _recognition.onend = function() {
+    el('micBtn').style.background = 'linear-gradient(135deg,var(--pink),var(--dkpink))';
+    if (_voiceResult) {
+      setText('micStatus', 'Heard — tap Check or try again');
+      el('voiceSubmitBtn').style.display = 'inline-block';
+    } else {
+      setText('micStatus', 'Nothing heard — tap mic to try again');
+    }
+  };
+  _recognition.onerror = function(e) {
+    el('micBtn').style.background = 'linear-gradient(135deg,var(--pink),var(--dkpink))';
+    setText('micStatus', e.error === 'not-allowed' ? 'Mic blocked — check browser permissions' : 'Try again');
+  };
+  _recognition.start();
+}
+
+function stopListening() {
+  if (_recognition) { try { _recognition.abort(); } catch(e){} _recognition = null; }
+}
+
+function submitVoice() {
+  if (!_voiceResult) return;
+  submitAnswer(_voiceResult, true);
+}
+
+var save, G, B, _livesBack;
+
+function initState() {
+  try { save = JSON.parse(localStorage.getItem(SAVE_KEY)) || {lives:5,levels:{}}; }
+  catch(e) { save = {lives:5,levels:{}}; }
+  G = {level:null,loopIdx:0,queue:[],qi:0,answered:false,score:0,stars:0,timeouts:0,wrongs:0,requeued:null,timer:null,t:0};
+  B = {level:null,queue:[],qi:0,answered:false,elapsed:0,penalties:0,wrongs:0,timer:null,log:[]};
+  _livesBack = 'homeScreen';
+}
+
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+
+// ── SCREEN ──
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.style.display='none'; });
+  var e = document.getElementById(id);
+  if (e) { e.style.display='block'; e.scrollTop=0; }
+}
+
+// ── AUDIO ──
+var AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+function beep(freq,dur,type,vol) {
+  if (!AC) return;
+  type = type||'sine'; vol = vol||0.3;
+  try {
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.frequency.value=freq; o.type=type;
+    g.gain.setValueAtTime(vol, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+dur);
+    o.start(); o.stop(AC.currentTime+dur);
+  } catch(e){}
+}
+function ding(){ beep(880,.15); setTimeout(function(){beep(1100,.12);},120); }
+function dong(){ beep(220,.4,'sawtooth',.2); }
+function chime(){ beep(880,.2); setTimeout(function(){beep(1100,.2);},200); setTimeout(function(){beep(1320,.2);},400); setTimeout(function(){beep(1760,.4);},600); }
+
+// ── UTILS ──
+function shuffle(a) {
+  var b=a.slice();
+  for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}
+  return b;
+}
+function normalise(s) {
+  return s.toLowerCase()
+    .replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+    .replace(/[^a-z0-9\s']/g,'').replace(/\s+/g,' ').trim();
+}
+function fuzzy(a,b) {
+  if(Math.abs(a.length-b.length)>3) return false;
+  var d=0;
+  for(var i=0;i<Math.max(a.length,b.length);i++) if(a[i]!==b[i]&&++d>2) return false;
+  return true;
+}
+function el(id){ return document.getElementById(id); }
+function setText(id,txt){ var e=el(id); if(e) e.textContent=txt; }
+function setHTML(id,html){ var e=el(id); if(e) e.innerHTML=html; }
+function btn(id,fn){ var e=el(id); if(e) e.addEventListener('click',fn); }
+function mkBtn(parent, cls, html, fn) {
+  var b=document.createElement('button');
+  b.className=cls; b.innerHTML=html;
+  b.addEventListener('click',fn);
+  parent.appendChild(b);
+  return b;
+}
+
+// ── LIVES ──
+function renderLives() {
+  var e=el('livesDisplay'); if(!e) return;
+  e.innerHTML='';
+  for(var i=0;i<5;i++){
+    var s=document.createElement('span');
+    s.className='life'+(i>=save.lives?' empty':'');
+    s.textContent='💖'; e.appendChild(s);
+  }
+}
+
+// ── HOME ──
+function buildHome() {
+  var earned=LEVELS.filter(function(lv){return (save.levels[lv.id]||{}).badge;});
+  var moons=['🌑','🌒','🌓','🌔'];
+  var icon = earned.length===0?'🌸':earned.length===LEVELS.length?'🌟':earned[earned.length-1].badge;
+  setText('homeIcon', icon);
+  setText('badgeRow', LEVELS.map(function(lv,i){return (save.levels[lv.id]||{}).badge?lv.badge:moons[Math.min(i,3)];}).join(' '));
+
+  var anyProgress = Object.keys(save.levels).length>0;
+  var pos='';
+  for(var i=0;i<LEVELS.length;i++){
+    var lv=LEVELS[i]; var lvs=save.levels[lv.id]||{};
+    if(!lvs.badge){
+      var ld=lvs.loopsDone||0;
+      var ln=lv.loops[ld]?lv.loops[ld].name:lv.loops[lv.loops.length-1].name;
+      pos=lv.id+' · Loop '+(ld+1)+': '+ln; break;
+    }
+  }
+  setText('homeMsg', anyProgress?(pos?'Continuing: '+pos:(earned.length===LEVELS.length?'Complete! Wunderbar! 🌟':'Keep going!')):'Bereit? Let\'s do this!');
+  setText('homeProverb', QUOTES[Math.floor(Math.random()*QUOTES.length)]);
+  setText('homeStartBtn', anyProgress?'Continue →':'Start playing');
+  el('homeLevelsBtn').style.display = anyProgress?'block':'none';
+  el('homeLivesBtn').style.display  = anyProgress?'block':'none';
+
+  var wrap=el('levelsWrap'); wrap.innerHTML='';
+  LEVELS.forEach(function(lv,idx){
+    var lvs=save.levels[lv.id]||{};
+    var prev = idx===0?true:!!(save.levels[(LEVELS[idx-1]||{}).id]||{}).badge;
+    var hasBadge=!!lvs.badge; var ld=lvs.loopsDone||0;
+    var row=document.createElement('div');
+    row.className='lv-row'+(hasBadge?' done':'')+(prev?'':' locked');
+    row.innerHTML='<div class="lv-icon'+(hasBadge?' done':'')+'">'+( prev?lv.badge:'🔒')+'</div>'
+      +'<div class="lv-info"><div class="lv-name">'+lv.id+' · '+lv.name+'</div>'
+      +'<div class="lv-desc">'+lv.desc+'</div>'
+      +(prev?'<div class="lv-prog">'+(hasBadge?'✓ Complete':'Loop '+ld+'/'+lv.loops.length)+'</div>':'')
+      +'</div>';
+    if(prev){ (function(L){ row.addEventListener('click',function(){ openLevel(L.id); }); })(lv); }
+    wrap.appendChild(row);
+  });
+}
+
+function goHome() {
+  clearInterval(G.timer); clearInterval(B.timer); G.timer=null; B.timer=null;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  buildHome(); show('homeScreen');
+}
+
+function handleStart() {
+  for(var i=0;i<LEVELS.length;i++){
+    var lv=LEVELS[i]; var lvs=save.levels[lv.id]||{};
+    if(!lvs.badge){
+      G.level=lv;
+      var ld=lvs.loopsDone||0;
+      if(ld>=lv.loops.length){ openBoss(lv.id); }
+      else { G.loopIdx=ld; startLoop(G.loopIdx); }
+      return;
+    }
+  }
+  buildHome(); show('levelsScreen');
+}
+
+function showLevels(){ buildHome(); show('levelsScreen'); }
+
+// ── LEVEL INTRO ──
+function openLevel(id) {
+  G.level=LEVELS.filter(function(l){return l.id===id;})[0];
+  var lvs=save.levels[id]||{};
+  G.loopIdx=Math.min(lvs.loopsDone||0, G.level.loops.length-1);
+  setText('introBadge', G.level.badge);
+  setText('introLevel', G.level.id);
+  setText('introName',  G.level.name);
+  setText('introDesc',  G.level.desc);
+  setText('introLoops', G.level.loops.length+' loops');
+  show('introScreen');
+}
+function startFirstLoop(){ startLoop(G.loopIdx); }
+
+// ── QUEUE ──
+function buildQueue(qs) {
+  var expanded=qs.slice();
+  qs.forEach(function(q){
+    if(q.type==='mc'){
+      var g=q.q.match(/How do you say '(.+)'\??/i);
+      if(g&&q.a&&g[1].replace(/[^a-zA-Z]/g,'').length>2){
+        var distractors=qs.filter(function(o){return o!==q;}).map(function(o){var m=o.q.match(/How do you say '(.+)'\??/i);return m?m[1]:null;}).filter(Boolean);
+        var opts=[g[1]].concat(shuffle(distractors.filter(function(d){return d!==g[1];})).slice(0,3));
+        if(opts.length===4)
+          expanded.push({type:'bridge',q:'What does this mean?',german:q.a,a:g[1],opts:shuffle(opts)});
+      }
+    }
+    if(q.type==='bridge'&&q.german){
+      var pool=qs.filter(function(o){return o!==q&&o.type==='bridge'&&o.german&&o.german!==q.german&&o.german.length>2;}).map(function(o){return o.german;});
+      var rOpts=[q.german].concat(shuffle(pool.filter(function(i){return i!==q.german;})).slice(0,3));
+      if(rOpts.length===4&&q.a&&q.a.length>2)
+        expanded.push({type:'mc',q:"How do you say '"+q.a+"' in German?",a:q.german,opts:shuffle(rOpts)});
+    }
+  });
+  var typed=shuffle(expanded.filter(function(q){return q.type==='typed';}));
+  var other=shuffle(expanded.filter(function(q){return q.type!=='typed';}));
+  var tp=typed.slice(0,Math.min(3,typed.length));
+  var op=other.slice(0,Math.max(0,20-tp.length));
+  return shuffle(op.filter(function(q){return q.type==='mc';})).concat(shuffle(op.filter(function(q){return q.type==='bridge';}))).concat(tp);
+}
+
+function startLoop(idx) {
+  G.loopIdx=idx; var loop=G.level.loops[idx];
+  G.queue=buildQueue(loop.qs); G.qi=0; G.score=0; G.stars=0;
+  G.answered=false; G.timeouts=0; G.wrongs=0; G.requeued=new Set();
+  setText('gInfo', G.level.id+' · '+loop.name);
+  show('gameScreen'); renderQ();
+}
+
+// ── CURRENT GERMAN WORD FOR TTS ──
+var _currentGerman = null;
+
+// ── RENDER Q ──
+function renderQ() {
+  var q=G.queue[G.qi];
+  G.answered=false;
+  _currentGerman=null;
+  setText('qProg',(G.qi+1)+' / 20');
+  el('progressBar').style.width=Math.round((G.qi/20)*100)+'%';
+  el('fb').style.display='none';
+  el('btnNext').style.display='none';
+  el('mcWrap').style.display='none';
+  el('bridgeGerman').style.display='none';
+  el('typedWrap').style.display='none';
+  el('speakBtn').style.display='none';
+
+  if(q.type==='mc'||q.type==='bridge'){
+    setText('qType', q.type==='mc'?'Choose':'Read');
+    setText('qText', q.type==='bridge'?'— '+q.q:q.q);
+    if(q.type==='bridge'){
+      el('bridgeGerman').textContent=q.german; el('bridgeGerman').style.display='block';
+      _currentGerman=q.german;
+      el('speakBtn').style.display='block';
+    }
+    el('mcWrap').style.display='flex';
+    renderMC(q);
+  } else {
+    setText('qType','Type in German');
+    setText('qText', q.q);
+    el('typedWrap').style.display='block';
+    setVoiceMode(false);
+    _voiceResult='';
+    _currentGerman=q.a;
+    var inp=el('typedInput');
+    inp.value=''; inp.className='typed-input'; inp.disabled=false;
+    setTimeout(function(){inp.focus();},80);
+  }
+  startTimer(G.level.loops[G.loopIdx].timeLimit);
+}
+
+function renderMC(q) {
+  var wrap=el('mcWrap'); wrap.innerHTML='';
+  shuffle(q.opts.slice()).forEach(function(opt){
+    var b=document.createElement('button');
+    b.className='mc-btn';
+    b.innerHTML='<span class="mc-txt">'+opt+'</span>';
+    (function(o,qq){ b.addEventListener('click',function(){ if(!G.answered) pickMC(o,qq,b); }); })(opt,q);
+    wrap.appendChild(b);
+  });
+}
+
+// ── TIMER ──
+function startTimer(limit) {
+  clearInterval(G.timer); G.t=limit; updateBar(limit,limit);
+  G.timer=setInterval(function(){ G.t-=0.1; updateBar(G.t,limit); if(G.t<=0){clearInterval(G.timer);timeUp();} },100);
+}
+function updateBar(t,limit){
+  var pct=Math.max(0,(t/limit)*100);
+  el('timerBar').style.width=pct+'%';
+  el('timerBar').style.background=pct<25?'#c94c4c':pct<50?'#e8a020':'#5b8fd9';
+}
+function timeUp(){
+  if(G.answered) return; G.answered=true; G.timeouts++; dong();
+  var q=G.queue[G.qi];
+  document.querySelectorAll('.mc-btn').forEach(function(b){
+    b.classList.add('revealed');
+    if(b.querySelector('.mc-txt').textContent===q.a) b.classList.add('correct');
+  });
+  var k=q.a+q.q; if(!G.requeued.has(k)){G.requeued.add(k);G.queue.push(Object.assign({},q));}
+  showFBTimeout(q);
+}
+
+// ── ANSWERS ──
+function pickMC(chosen,q,btn){
+  if(G.answered) return; G.answered=true; clearInterval(G.timer);
+  var ok=chosen===q.a;
+  document.querySelectorAll('.mc-btn').forEach(function(b){
+    b.classList.add('revealed');
+    var t=b.querySelector('.mc-txt').textContent;
+    if(t===q.a) b.classList.add('correct');
+    else if(t===chosen&&!ok){b.classList.add('wrong');b.classList.add('faded');}
+    else if(t!==q.a) b.classList.add('faded');
+  });
+  if(ok){G.score++;G.stars+=2;}
+  else{G.wrongs++;var k=q.a+q.q;if(G.requeued&&!G.requeued.has(k)){G.requeued.add(k);G.queue.push(Object.assign({},q));}}
+  if(ok) speak(q.a);
+  showFB(ok,q,false,ok?2:0,null);
+}
+
+function submitTyped(){
+  if(G.answered) return;
+  var inp=el('typedInput'); var raw=inp.value.trim(); if(!raw) return;
+  submitAnswer(raw, false);
+}
+
+function submitAnswer(raw, isVoice){
+  if(G.answered) return;
+  G.answered=true; clearInterval(G.timer);
+  var q=G.queue[G.qi]; var norm=normalise(raw);
+  var ok=norm===normalise(q.a)||(q.alt||[]).map(normalise).indexOf(norm)>=0||fuzzy(norm,normalise(q.a));
+  var exactMatch=raw.toLowerCase()===q.a.toLowerCase();
+  if(!isVoice){
+    var inp=el('typedInput');
+    inp.className='typed-input '+(ok?'ok':'bad'); inp.disabled=true;
+  }
+  if(ok){
+    G.score++; var st=exactMatch?3:2; G.stars+=st;
+    speak(q.a);
+    showFB(true,q,exactMatch,st,null,isVoice);
+  } else {
+    G.wrongs++; var k=q.a+q.q; if(G.requeued&&!G.requeued.has(k)){G.requeued.add(k);G.queue.push(Object.assign({},q));}
+    showFB(false,q,false,0,raw,isVoice);
+  }
+}
+
+// ── FEEDBACK ──
+function diffHTML(user, correct, okColor, badColor) {
+  var out = '';
+  var u = user||''; var c = correct||'';
+  var len = Math.max(u.length, c.length);
+  for(var i=0;i<len;i++){
+    var uc = u[i]||''; var cc = c[i]||'';
+    if(!cc) continue;
+    if(uc.toLowerCase()===cc.toLowerCase()){
+      out += '<span style="color:'+okColor+'">'+cc+'</span>';
+    } else {
+      out += '<span style="color:'+badColor+';text-decoration:underline;font-weight:700">'+cc+'</span>';
+    }
+  }
+  return out;
+}
+
+function showFB(ok,q,exactMatch,stars,userAnswer,isVoice){
+  ok?ding():dong();
+  var fb=el('fb'); fb.style.display='flex';
+  var res=el('fbResult'); res.className='fb-result '+(ok?'ok':'bad');
+  res.innerHTML=ok?(exactMatch?'🌟 Perfekt! <span style="font-weight:400;font-size:.85em">Exact match!</span>':'✓ Richtig! <span style="font-weight:400;font-size:.85em">Correct!</span>'):'✗ Falsch — <span style="font-weight:400;font-size:.85em">Wrong</span>';
+  var ans=el('fbAns');
+  if(ok){
+    ans.innerHTML='<span style="color:#1a7a40;font-weight:600">'+q.a+'</span>';
+  } else if(userAnswer){
+    ans.innerHTML = '<span style="font-size:.78rem;color:#999">You: </span>'
+      + diffHTML(userAnswer, q.a, '#c94c4c', '#c94c4c')
+      + '<br><span style="font-size:.78rem;color:#999">→ </span>'
+      + diffHTML(userAnswer, q.a, '#1a7a40', '#e07020');
+  } else {
+    ans.innerHTML='<span style="color:#888;font-size:.8rem">Answer: </span><span>'+q.a+'</span>';
+  }
+  setText('fbBonus', (ok&&exactMatch)?'✨ Perfect spelling!':'');
+  el('mcWrap').style.display='none';
+  el('bridgeGerman').style.display='none';
+  el('speakBtn').style.display='none';
+  if(isVoice){ stopListening(); el('voiceMode').style.display='none'; }
+  else { el('keyboardMode').style.display='none'; }
+  el('btnNext').style.display='block';
+  setTimeout(function(){ var b=el('btnNext'); if(b&&b.scrollIntoView) b.scrollIntoView({behavior:'smooth',block:'nearest'}); },80);
+}
+
+function showFBTimeout(q){
+  stopListening();
+  var fb=el('fb'); fb.style.display='flex';
+  el('fbResult').className='fb-result bad';
+  el('fbResult').innerHTML='⏱ Too slow!';
+  el('fbAns').innerHTML='<span style="color:#888;font-size:.8rem">Answer: </span><span>'+q.a+'</span>';
+  setText('fbBonus','');
+  el('mcWrap').style.display='none';
+  el('bridgeGerman').style.display='none';
+  el('typedWrap').style.display='none';
+  el('speakBtn').style.display='none';
+  el('btnNext').style.display='block';
+  setTimeout(function(){ var b=el('btnNext'); if(b&&b.scrollIntoView) b.scrollIntoView({behavior:'smooth',block:'nearest'}); },80);
+}
+
+function nextQ(){ G.qi++; if(G.qi>=G.queue.length) endLoop(); else renderQ(); }
+
+// ── END LOOP ──
+function endLoop(){
+  clearInterval(G.timer);
+  var correct=G.score; var perfect=correct===20; var passed=correct>=14;
+  var lvs=save.levels[G.level.id]||{};
+  if(passed&&(lvs.loopsDone||0)<=G.loopIdx) lvs.loopsDone=G.loopIdx+1;
+  var sc=perfect?5:correct>=19?4:correct>=17?3:correct>=14?2:correct>=10?1:0;
+  if(!lvs.loopStars) lvs.loopStars={};
+  if(sc>(lvs.loopStars[G.loopIdx]||0)) lvs.loopStars[G.loopIdx]=sc;
+  if(perfect){save.lives=Math.min(5,save.lives+1);renderLives();}
+  save.levels[G.level.id]=lvs; persist();
+  var levelComplete=passed&&(lvs.loopsDone||0)>=G.level.loops.length;
+
+  setText('loopIcon', perfect?'🌟':passed?'✅':'🔄');
+  setText('loopTitle', perfect?'Perfekt!':passed?'Weiter!':'Nochmal!');
+  setText('loopStars', perfect?'★★★★★':correct>=19?'★★★★':correct>=17?'★★★':correct>=14?'★★':correct>=10?'★':'☆☆☆☆☆');
+  setText('loopScore', correct+' / 20 correct');
+  setText('loopMsg', perfect?'Every answer right — brilliant!':passed?'Loop complete — keep going!':'Don\'t worry. Once more!');
+  var parts=[]; if(G.wrongs>0) parts.push(G.wrongs+' wrong'); if(G.timeouts>0) parts.push(G.timeouts+' too slow');
+  setText('loopLife', perfect?'💖 Life earned!':passed?(parts.join(' · ')||''):'💔 Try again'+(parts.length?' · '+parts.join(' · '):''));
+
+  var notice=el('loopNotice');
+  if(levelComplete){
+    notice.innerHTML='<strong>⚔️ Boss Level!</strong><br>All loops complete.<br>• Typed answers only · Clock counts up · Wrong = +30s<br>Target: <strong>'+Math.floor(G.level.bossTarget/60)+':'+('0'+G.level.bossTarget%60).slice(-2)+'</strong>';
+    notice.style.display='block';
+  } else { notice.style.display='none'; }
+
+  var wrap=el('loopBtns'); wrap.innerHTML='';
+  if(levelComplete){
+    (function(lvl){ mkBtn(wrap,'btn btn-p','⚔️ Face the Boss<br><small>Beat it to earn your '+lvl.badge+' badge</small>',function(){openBoss(lvl.id);}); })(G.level);
+  } else if(passed){
+    var nl=G.level.loops[G.loopIdx+1];
+    (function(idx,loop){ mkBtn(wrap,'btn btn-p', loop?'Loop '+(idx+2)+': '+loop.name+' →':'Weiter →', function(){startLoop(idx+1);}); })(G.loopIdx, nl);
+  }
+  (function(idx){ mkBtn(wrap,'btn btn-s', passed?'↺ Again':'↺ Try again', function(){startLoop(idx);}); })(G.loopIdx);
+  mkBtn(wrap,'btn btn-s','← Home', goHome);
+  show('loopScreen');
+}
+
+// ── BOSS INTRO ──
+function openBoss(levelId){
+  B.level=LEVELS.filter(function(l){return l.id===levelId;})[0];
+  var lv=B.level;
+  var m=Math.floor(lv.bossTarget/60); var s=lv.bossTarget%60;
+  setText('bossIntroTitle','⚔️ '+lv.id+' · Boss Level');
+  setText('bossIntroDesc','All loops complete! Now the final typed test. No mercy. No multiple choice.');
+  setHTML('bossRules','⏱ Clock counts up<br>✗ Wrong answer: <strong>+30s</strong><br>⏰ Blank answer: <strong>+45s</strong><br>🔊 You can hear each word before answering<br>📝 All answers typed in German');
+  setText('bossTargetMsg','Target: '+m+':'+('0'+s).slice(-2)+' · '+lv.id+' Boss');
+  show('bossIntroScreen');
+}
+
+// ── BOSS GAME ──
+function startBoss(){
+  var lv=B.level; var allTyped=[];
+  lv.loops.forEach(function(loop){ loop.qs.filter(function(q){return q.type==='typed';}).forEach(function(q){allTyped.push(q);}); });
+  var allMC=[];
+  lv.loops.forEach(function(loop){
+    loop.qs.filter(function(q){return q.type==='mc'&&q.q.indexOf("How do you say")>=0;}).forEach(function(q){
+      var g=q.q.match(/How do you say '(.+)'\??/i);
+      if(g&&g[1].replace(/[^a-zA-Z\s]/g,'').length>3) allMC.push({type:'typed',q:"Type the German for '"+g[1]+"'",a:q.a,alt:[]});
+    });
+  });
+  B.queue=shuffle(allTyped.concat(allMC)).slice(0,10);
+  B.qi=0; B.answered=false; B.elapsed=0; B.penalties=0; B.wrongs=0; B.log=[];
+  setText('bossLvlName','⚔️ '+lv.id+' · Boss Level');
+  setText('bossPenalty','');
+  show('bossScreen'); renderBossQ(); startBossTimer();
+}
+
+function startBossTimer(){ clearInterval(B.timer); B.timer=setInterval(function(){B.elapsed++;updateBossClock();},1000); }
+
+function updateBossClock(){
+  var total=B.elapsed+B.penalties; var m=Math.floor(total/60); var s=total%60;
+  var e=el('bossTime'); e.textContent=m+':'+(s<10?'0':'')+s;
+  e.style.color=total>B.level.bossTarget?'#c94c4c':'#1a0a12';
+}
+
+function renderBossQ(){
+  var q=B.queue[B.qi]; B.answered=false;
+  setText('bossQProg',(B.qi+1)+' / 10');
+  setText('bossQText',q.q);
+  setText('bossQType','Type');
+  el('bossProgBar').style.width=((B.qi/10)*100)+'%';
+  var inp=el('bossInput'); inp.value=''; inp.style.borderColor=getComputedStyle(document.documentElement).getPropertyValue('--pink').trim(); inp.disabled=false;
+  el('bossFb').style.display='none';
+  el('bossNextBtn').style.display='none';
+  el('bossSubmitBtn').style.display='block';
+  el('bossSpeakBtn').style.display='block';
+  // store answer for TTS
+  el('bossSpeakBtn').dataset.word = q.a;
+  setTimeout(function(){inp.focus();},80);
+}
+
+function submitBossAnswer(){
+  if(B.answered) return;
+  var inp=el('bossInput'); var raw=inp.value.trim();
+  if(!raw){
+    B.answered=true; B.penalties+=45; updateBossClock(); dong();
+    B.log.push({q:B.queue[B.qi].q,correct:B.queue[B.qi].a,user:'',penalty:45,ok:false});
+    showBossFb(false,B.queue[B.qi],raw,45); return;
+  }
+  B.answered=true; inp.blur();
+  var q=B.queue[B.qi]; var norm=normalise(raw);
+  var ok=norm===normalise(q.a)||(q.alt||[]).map(normalise).indexOf(norm)>=0||fuzzy(norm,normalise(q.a));
+  inp.style.borderColor=ok?'#5ada7a':'#c94c4c'; inp.disabled=true;
+  if(!ok){B.penalties+=30;B.wrongs=(B.wrongs||0)+1;updateBossClock();dong();}else{ding();speak(q.a);}
+  B.log.push({q:q.q,correct:q.a,user:raw,penalty:ok?0:30,ok:ok});
+  showBossFb(ok,q,raw,ok?0:30);
+}
+
+function showBossFb(ok,q,userAnswer,penalty){
+  var fb=el('bossFb'); fb.style.display='flex';
+  el('bossFbResult').className='fb-result '+(ok?'ok':'bad');
+  el('bossFbResult').textContent=ok?'✓ Richtig!':'✗ Falsch';
+  var ae=el('bossFbAns');
+  if(ok){
+    ae.innerHTML='<span style="color:#1a7a40;font-weight:600">'+q.a+'</span>';
+  } else {
+    ae.innerHTML=(userAnswer?'<span style="font-size:.78rem;color:#999">You: </span>'+diffHTML(userAnswer,q.a,'#c94c4c','#c94c4c')+'<br><span style="font-size:.78rem;color:#999">→ </span>':'')+diffHTML(userAnswer||'',q.a,'#1a7a40','#e07020');
+  }
+  setText('bossFbPenalty',penalty>0?'+'+penalty+'s penalty':'');
+  el('bossSpeakBtn').style.display='none';
+  el('bossSubmitBtn').style.display='none';
+  el('bossNextBtn').style.display='block';
+  setTimeout(function(){ var b=el('bossNextBtn'); if(b&&b.scrollIntoView) b.scrollIntoView({behavior:'smooth',block:'nearest'}); },80);
+}
+
+function nextBossQ(){ B.qi++; if(B.qi>=B.queue.length) endBoss(); else renderBossQ(); }
+
+// ── END BOSS ──
+var BADGE_MEANINGS={
+  'A1':'You have the foundations! Greetings, colours, numbers, basic introductions — you can walk into Germany and hold the first minute of any conversation.',
+  'A2':'You can navigate Germany like a local. Cafés, shops, trains, directions — real conversations in the real world.',
+  'B1':'Your German is genuinely good. Past tense, opinions, plans — you can surprise people now. Das ist beeindruckend!',
+  'B2':'You have arrived. Complex grammar, nuance, idioms — your German is something to be proud of. Wunderbar!',
+};
+
+function endBoss(){
+  clearInterval(B.timer);
+  var lv=B.level; var total=B.elapsed+B.penalties; var passed=total<=lv.bossTarget;
+  var m=Math.floor(total/60); var s=total%60;
+  var ts=m+':'+(s<10?'0':'')+s;
+  var tm=Math.floor(lv.bossTarget/60); var ts2=lv.bossTarget%60;
+  var tgt=tm+':'+(ts2<10?'0':'')+ts2;
+
+  var icon=el('bossResIcon'); icon.textContent=passed?lv.badge:'⚔️'; icon.style.fontSize=passed?'5rem':'3.5rem';
+  setText('bossResTitle', passed?lv.id+' · Badge Earned!':lv.id+' · Try again');
+  setText('bossResTime', ts);
+  setHTML('bossResBreak','Target: <strong>'+tgt+'</strong><br>Penalties: <strong>+'+B.penalties+'s</strong><br>'+(passed?'✓ You passed!':'✗ '+(total-lv.bossTarget)+'s over target'));
+  setText('bossResMsg', passed?(lv.bossPraise||'Wunderbar!'):"So close! Keep going — you\'re nearly there.");
+  setText('bossResQuote', passed?(lv.badgeQuote||''):'');
+
+  var wrap=el('bossResBtns'); wrap.innerHTML='';
+  if(passed){
+    var lvs=save.levels[lv.id]||{}; lvs.badge=true; save.levels[lv.id]=lvs; persist(); buildHome();
+    chime(); setTimeout(chime,900);
+    var nextLv=LEVELS[LEVELS.indexOf(lv)+1];
+    (function(nl,L){
+      if(nl){ mkBtn(wrap,'btn btn-p',nl.badge+' Continue → '+nl.id+'<br><small>'+nl.name+'</small>',function(){showBadge(L,nl);}); }
+      else { mkBtn(wrap,'btn btn-p','🌟 Complete! You did it!',function(){showBadge(L,null);}); }
+    })(nextLv,lv);
+  } else {
+    mkBtn(wrap,'btn btn-p','⚔️ Try again', startBoss);
+    var review = document.createElement('div');
+    review.style.cssText='margin-top:16px;width:100%;';
+    review.innerHTML='<div style="font-size:.72rem;color:var(--dkpink);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;text-align:center;">📋 Review</div>';
+    B.log.forEach(function(entry, i){
+      var row=document.createElement('div');
+      var bg=entry.ok?'#f0fff4':'#fff5f5';
+      var border=entry.ok?'#a8d8b8':'#f0a0a0';
+      row.style.cssText='background:'+bg+';border:1px solid '+border+';border-radius:8px;padding:10px 12px;margin-bottom:8px;';
+      var penStr=entry.penalty>0?' <span style="color:#c94c4c;font-size:.7rem">+'+entry.penalty+'s</span>':'';
+      var userHtml=entry.ok
+        ? '<span style="color:#1a7a40;font-weight:600">'+entry.correct+'</span>'
+        : (entry.user?'<span style="color:#c94c4c">'+entry.user+'</span> → <span style="color:#1a7a40;font-weight:600">'+entry.correct+'</span>':'<span style="color:#999;font-style:italic">blank</span> → <span style="color:#1a7a40;font-weight:600">'+entry.correct+'</span>');
+      row.innerHTML='<div style="font-size:.72rem;color:#888;margin-bottom:4px">'+(i+1)+'. '+entry.q+'</div>'
+        +'<div style="font-size:.88rem">'+userHtml+penStr+'</div>';
+      review.appendChild(row);
+    });
+    wrap.appendChild(review);
+  }
+  mkBtn(wrap,'btn btn-s','← Home', goHome);
+  show('bossResultsScreen');
+}
+
+// ── BADGE ──
+function showBadge(lv,nextLv){
+  chime();
+  setText('badgeBig',lv.badge);
+  setText('badgeLevel',lv.id+' · '+lv.name);
+  setText('badgeName','— '+lv.name+' —');
+  setText('badgeMeaning',BADGE_MEANINGS[lv.id]||'');
+  setText('badgeQuote',lv.badgeQuote||'');
+  setText('badgeNext',nextLv?nextLv.badge+' '+nextLv.id+' · '+nextLv.name+' unlocked':'🌟 You have reached the top! Wunderbar!');
+  var wrap=el('badgeBtns'); wrap.innerHTML='';
+  if(nextLv){
+    (function(nl){ mkBtn(wrap,'btn btn-p','Continue → '+nl.id+'<br><small>'+nl.name+'</small>',function(){openLevel(nl.id);}); })(nextLv);
+  } else {
+    mkBtn(wrap,'btn btn-p','🌟 Home',goHome);
+  }
+  mkBtn(wrap,'btn btn-s','← Home',goHome);
+  show('badgeScreen');
+}
+
+// ── LIVES SCREEN ──
+function showLivesScreen(backScreen){
+  _livesBack=backScreen||'homeScreen';
+  var list=el('livesLoopList'); list.innerHTML='';
+  LEVELS.forEach(function(lv){
+    var lvs=save.levels[lv.id]||{};
+    if(!lvs.loopsDone&&!lvs.badge) return;
+    var hdr=document.createElement('div');
+    hdr.style.cssText='font-family:var(--font-title);font-size:.75rem;color:var(--dkpink);font-weight:700;margin:10px 0 5px;';
+    hdr.textContent=(lvs.badge?lv.badge:'🌑')+' '+lv.id+' · '+lv.name;
+    list.appendChild(hdr);
+    lv.loops.forEach(function(loop,idx){
+      var done=(lvs.loopsDone||0)>idx; if(!done) return;
+      var stars=(lvs.loopStars||{})[idx]||0; var perfect=stars===5;
+      var row=document.createElement('div');
+      row.style.cssText='background:'+(perfect?'#fff5f8':'#fff')+';border:1px solid '+(perfect?'var(--border)':'#f0dde6')+';border-radius:9px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;cursor:pointer;';
+      row.innerHTML='<div><div style="font-size:.82rem;font-weight:600;">'+loop.name+'</div><div style="font-size:.66rem;color:var(--muted);">'+(perfect?'✓ Life earned here':'Replay for ★★★★★')+' </div></div>'
+        +'<div style="font-size:1rem;letter-spacing:2px;color:'+(perfect?'var(--gold)':stars>=3?'#e8a060':'#d0b0c0')+'">'+'★'.repeat(stars)+'☆'.repeat(5-stars)+'</div>';
+      (function(L,i){ row.addEventListener('click',function(){G.level=L;G.loopIdx=i;startLoop(i);}); })(lv,idx);
+      list.appendChild(row);
+    });
+  });
+  show('livesScreen');
+}
+
+// ── INIT ──
+function init() {
+  initState();
+  renderLives();
+  buildHome();
+
+  btn('homeStartBtn',  handleStart);
+  btn('homeLevelsBtn', showLevels);
+  btn('homeLivesBtn',  function(){showLivesScreen('homeScreen');});
+  btn('levelsBackBtn', function(){show('homeScreen');});
+  btn('introStartBtn', startFirstLoop);
+  btn('introBackBtn',  goHome);
+  btn('gHomeBtn',      goHome);
+  btn('submitBtn',     submitTyped);
+  btn('btnNext',       nextQ);
+  btn('bossBeginBtn',  startBoss);
+  btn('bossIntroBackBtn', goHome);
+  btn('bossSubmitBtn', submitBossAnswer);
+  btn('bossNextBtn',   nextBossQ);
+  btn('livesBackBtn',  function(){show(_livesBack);});
+
+  btn('speakBtn', function(){
+    if(_currentGerman) speak(_currentGerman);
+  });
+  btn('speakBtnTyped', function(){
+    if(_currentGerman) speak(_currentGerman);
+  });
+  btn('speakBtnTyped2', function(){
+    if(_currentGerman) speak(_currentGerman);
+  });
+  btn('micToggleBtn', function(){ setVoiceMode(true); });
+  btn('keyboardToggleBtn', function(){ setVoiceMode(false); });
+  btn('micBtn', startListening);
+  btn('voiceSubmitBtn', submitVoice);
+
+  btn('bossSpeakBtn', function(){
+    var word = el('bossSpeakBtn').dataset.word;
+    if(word) speak(word);
+  });
+
+  el('typedInput').addEventListener('keydown',function(e){if(e.key==='Enter')submitTyped();});
+  el('bossInput').addEventListener('keydown',function(e){if(e.key==='Enter')submitBossAnswer();});
+
+  show('homeScreen');
+}
+
+try { init(); } catch(e) {
+  document.body.style.cssText='background:#fff;padding:20px;font-family:monospace;';
+  document.body.innerHTML='<h2 style="color:#c00">ERROR:</h2><pre style="font-size:.75rem;color:#c00;white-space:pre-wrap">'+e.message+'\n\n'+(e.stack||'')+'</pre>';
+}
+</script>
+</body>
+</html>
